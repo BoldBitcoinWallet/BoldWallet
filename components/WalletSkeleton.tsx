@@ -72,7 +72,7 @@ const WalletSkeleton: React.FC = () => {
           {/* Balance Container - matches WalletHome header order */}
           <View style={styles.balanceContainer}>
             {/* Eye icon placeholder on left */}
-            <View style={styles.balanceEyeIcon}>
+            <View style={[styles.balanceEyeIcon, skeletonStyles.toggle48]}>
               <ShimmerEffect
                 style={skeletonStyles.eyeIconSkeleton}
                 translateX={translateX}
@@ -95,7 +95,7 @@ const WalletSkeleton: React.FC = () => {
             </View>
             {/* Unit toggle placeholder on right */}
             <View style={styles.balanceUnitToggleContainer}>
-              <View style={styles.balanceUnitToggle}>
+              <View style={[styles.balanceUnitToggle, skeletonStyles.toggle48]}>
                 <ShimmerEffect
                   style={skeletonStyles.unitToggleSkeleton}
                   translateX={translateX}
@@ -167,12 +167,8 @@ const WalletSkeleton: React.FC = () => {
           />
         </View>
       </View>
-      {/* Transaction List Container - match spacing from WalletHome */}
-      <View
-        style={[
-          styles.transactionListContainer,
-          skeletonStyles.transactionListAlign,
-        ]}>
+      {/* Gutter owned by Styles.transactionListContainer (16pt), same as WalletHome. */}
+      <View style={styles.transactionListContainer}>
         <TransactionListSkeleton noContainerPadding={true} />
       </View>
     </View>
@@ -189,12 +185,15 @@ const skeletonStyles = StyleSheet.create({
     shadowOpacity: 0,
     shadowRadius: 0,
   },
-  transactionListAlign: {
-    paddingHorizontal: 16,
+  toggle48: {
+    width: 48,
+    height: 48,
+    minWidth: 48,
+    minHeight: 48,
   },
   balanceSkeleton: {
     width: 180,
-    height: 29, // Match lineHeight from balanceBTC (24 * 1.2 = 28.8, rounded to 29)
+    height: 24, // Match balanceBTC lineHeight (20 * 1.2)
     borderRadius: 6,
   },
   usdSkeleton: {

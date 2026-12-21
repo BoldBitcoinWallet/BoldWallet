@@ -85,8 +85,8 @@ export const lightTheme: Theme = {
     disabled: '#cbd5e1',
     border: '#94a3b8',
     textOnPrimary: '#ffffff',
-    sent: '#E53935',
-    received: '#4CAF50',
+    sent: '#C62828', // 5.62:1 on white (WCAG AA for amount text)
+    received: '#15803D', // 5.02:1 on white (WCAG AA for amount text)
     buttonText: '#ffffff',
     disabledText: '#777',
     modalBackdrop: 'rgba(0, 0, 0, 0.8)',
@@ -265,8 +265,8 @@ export const themes = {
       disabled: '#cbd5e1',
       border: '#94a3b8',
       textOnPrimary: '#ffffff',
-      sent: '#E53935',
-      received: '#4CAF50',
+      sent: '#C62828',
+      received: '#15803D',
       buttonText: '#ffffff',
       disabledText: '#777',
       modalBackdrop: 'rgba(0, 0, 0, 0.8)',

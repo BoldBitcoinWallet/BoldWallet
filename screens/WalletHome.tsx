@@ -1196,16 +1196,10 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     balanceBTC: {
       ...createStyles(theme).balanceBTC,
       width: '100%' as const,
-      fontSize: Platform.OS === 'android' ? 16 : 18,
-      lineHeight: Platform.OS === 'android' ? 20 : 22,
     },
     balanceFiat: {
       ...createStyles(theme).balanceFiat,
       width: '100%' as const,
-    },
-    transactionListContainer: {
-      ...createStyles(theme).transactionListContainer,
-      paddingHorizontal: 16,
     },
     balanceContentContainer: {
       ...createStyles(theme).balanceContentContainer,
@@ -2456,8 +2450,9 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
                         style={[shimmerAnimStyle, styles.balanceAmountText]}>
                         <Text
                           style={styles.balanceBTC}
-                          numberOfLines={2}
-                          adjustsFontSizeToFit={false}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit={true}
+                          minimumFontScale={0.5}
                           allowFontScaling={true}>
                           {isBlurred
                             ? showSats
@@ -2505,8 +2500,9 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
                           style={[shimmerAnimStyle, styles.balanceAmountText]}>
                           <Text
                             style={styles.balanceFiat}
-                            numberOfLines={2}
-                            adjustsFontSizeToFit={false}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit={true}
+                            minimumFontScale={0.6}
                             allowFontScaling={true}>
                             {isBlurred
                               ? `${getCurrencySymbol(selectedCurrency)} ******`

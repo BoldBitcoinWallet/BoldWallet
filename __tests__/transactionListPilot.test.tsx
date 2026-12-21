@@ -33,22 +33,23 @@ jest.mock('../components/FloatingTabBar', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, right: 0, bottom: 0, left: 0}),
 }));
+let mockDarkMode = false;
 jest.mock('../theme', () => ({
   lightTheme: {colors: {background: '#ffffff'}},
   useTheme: () => ({
     theme: {
       colors: {
-        background: '#ffffff',
-        text: '#111111',
-        textSecondary: '#666666',
+        background: mockDarkMode ? '#121212' : '#ffffff',
+        text: mockDarkMode ? '#ffffff' : '#111111',
+        textSecondary: mockDarkMode ? '#b0b0b0' : '#666666',
         textOnPrimary: '#ffffff',
-        cardBackground: '#f8f9fa',
-        border: '#94a3b8',
+        cardBackground: mockDarkMode ? '#1e1e1e' : '#f8f9fa',
+        border: mockDarkMode ? '#333333' : '#94a3b8',
         shadowColor: '#000000',
         blackOverlay05: 'rgba(0,0,0,0.05)',
         whiteOverlay10: 'rgba(255,255,255,0.10)',
-        sent: '#b91c1c',
-        received: '#15803d',
+        sent: mockDarkMode ? '#FF8A80' : '#7F1D1D',
+        received: mockDarkMode ? '#81C784' : '#0B6E2F',
         accent: '#f1c40f',
         primary: '#1A2B3C',
         bitcoinOrange: '#F7931A',
@@ -143,9 +144,20 @@ const RECEIVE_TX = {
   status: {confirmed: false, block_height: null, block_time: null},
 };
 
+const SENT_TX = {
+  txid: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  vin: [{prevout: {scriptpubkey_address: FIXTURE_ADDRESS, value: 260000}}],
+  vout: [{scriptpubkey_address: FIXTURE_SENDER, value: 250000}],
+  fee: 10000,
+  status: {confirmed: true, block_height: 900000, block_time: 1700000000},
+};
+
 let mounted: TestRenderer.ReactTestRenderer | null = null;
 
-async function renderList(isBlurred = false) {
+async function renderList(
+  isBlurred = false,
+  initialTransactions: any[] = [RECEIVE_TX],
+) {
   let renderer: TestRenderer.ReactTestRenderer;
   await act(async () => {
     renderer = TestRenderer.create(
@@ -155,7 +167,7 @@ async function renderList(isBlurred = false) {
         addressType="segwit-native"
         baseApi=""
         onUpdate={async () => {}}
-        initialTransactions={[RECEIVE_TX]}
+        initialTransactions={initialTransactions}
         selectedCurrency="USD"
         btcRate={65000}
         getCurrencySymbol={() => '$'}
@@ -170,6 +182,7 @@ async function renderList(isBlurred = false) {
 
 describe('TransactionList pilot presentation', () => {
   beforeEach(() => {
+    mockDarkMode = false;
     jest.useFakeTimers();
   });
 
@@ -178,6 +191,7 @@ describe('TransactionList pilot presentation', () => {
       mounted?.unmount();
     });
     mounted = null;
+    mockDarkMode = false;
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
   });
@@ -208,7 +222,45 @@ describe('TransactionList pilot presentation', () => {
     const amountStyle = Array.isArray(amount!.props.style)
       ? Object.assign({}, ...amount!.props.style.filter(Boolean))
       : amount!.props.style;
-    expect(amountStyle.color).toBe('#15803D');
+    expect(amountStyle.color).toBe('#0B6E2F');
+  });
+
+  it('uses theme tokens for sent amounts in the dark theme', async () => {
+    mockDarkMode = true;
+    const renderer = await renderList(false, [SENT_TX]);
+    const labels = renderer.root
+      .findAllByType('MockPressable' as any)
+      .map(node => node.props.accessibilityLabel)
+      .filter(Boolean);
+    expect(labels.some((label: string) => label.startsWith('Sent,'))).toBe(
+      true,
+    );
+    const amount = renderer.root
+      .findAll(
+        node =>
+          typeof node.props?.children === 'string' &&
+          node.props.children.startsWith('-') &&
+          node.props.style,
+      )
+      .find(node => node.props.children.includes('BTC'));
+    expect(amount).toBeTruthy();
+    const amountStyle = Array.isArray(amount!.props.style)
+      ? Object.assign({}, ...amount!.props.style.filter(Boolean))
+      : amount!.props.style;
+    expect(amountStyle.color).toBe('#FF8A80');
+  });
+
+  it('keeps received amounts readable in the dark theme', async () => {
+    mockDarkMode = true;
+    const renderer = await renderList(false);
+    const amount = renderer.root
+      .findAll(node => node.props?.children === '+0.0025 BTC')
+      .find(node => node.props.style);
+    expect(amount).toBeTruthy();
+    const amountStyle = Array.isArray(amount!.props.style)
+      ? Object.assign({}, ...amount!.props.style.filter(Boolean))
+      : amount!.props.style;
+    expect(amountStyle.color).toBe('#81C784');
   });
 
   it('masks amounts in the row label and visible text', async () => {

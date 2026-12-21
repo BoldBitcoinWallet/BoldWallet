@@ -311,11 +311,8 @@ const TransactionList = React.forwardRef<
     const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
     const [isDetailsModalVisible, setIsDetailsModalVisible] = useState(false);
     const {theme: appTheme} = useAppTheme();
-    const isLightTheme = appTheme.colors.background === '#ffffff';
-    const sentAmountColor = isLightTheme ? '#C62828' : appTheme.colors.sent;
-    const receivedAmountColor = isLightTheme
-      ? '#15803D'
-      : appTheme.colors.received;
+    const sentAmountColor = appTheme.colors.sent;
+    const receivedAmountColor = appTheme.colors.received;
     const {showSats, balanceFormattingEnabled} = useUser();
     const insets = useSafeAreaInsets();
     const floatingScrollPadding = useFloatingScrollPadding();
@@ -1842,8 +1839,8 @@ const TransactionList = React.forwardRef<
     const safeAreaStyle = useMemo(
       () => ({
         paddingTop: Platform.OS === 'android' ? 0 : insets.top,
-        // Horizontal insets come from WalletHome SafeAreaView so rows
-        // stay aligned with the balance card.
+        // Horizontal gutter is owned by Styles.transactionListContainer
+        // in the host screen so rows align with the balance card.
         paddingLeft: 0,
         paddingRight: 0,
       }),
