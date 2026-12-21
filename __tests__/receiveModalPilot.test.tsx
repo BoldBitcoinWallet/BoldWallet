@@ -54,19 +54,20 @@ jest.mock('../components/AppText', () => {
     default: (props: any) => React.createElement(Text, props, props.children),
   };
 });
+let mockDarkMode = false;
 jest.mock('../theme', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        background: '#ffffff',
-        text: '#111111',
-        textSecondary: '#666666',
+        background: mockDarkMode ? '#121212' : '#ffffff',
+        text: mockDarkMode ? '#ffffff' : '#111111',
+        textSecondary: mockDarkMode ? '#b0b0b0' : '#666666',
         textOnPrimary: '#ffffff',
         primary: '#1A2B3C',
         secondary: '#344960',
-        cardBackground: '#f8f9fa',
-        border: '#94a3b8',
-        disabled: '#cbd5e1',
+        cardBackground: mockDarkMode ? '#1e1e1e' : '#f8f9fa',
+        border: mockDarkMode ? '#333333' : '#94a3b8',
+        disabled: mockDarkMode ? '#424242' : '#cbd5e1',
         shadowColor: '#000000',
         blackOverlay05: 'rgba(0,0,0,0.05)',
         blackOverlay10: 'rgba(0,0,0,0.10)',
@@ -106,6 +107,7 @@ import {Linking} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import Clipboard from '@react-native-clipboard/clipboard';
 import walletRepository from '../services/repositories/WalletRepository';
+import {showAppNotice} from '../services/appPrompt';
 import ReceiveModal from '../screens/ReceiveModal';
 
 const FIXTURE_ADDRESS = 'bc1qpilotfixturexxxxxxxxxxxxxxxxxxxxxxxx';
@@ -154,12 +156,14 @@ function textContent(renderer: TestRenderer.ReactTestRenderer) {
 
 describe('ReceiveModal pilot presentation', () => {
   beforeEach(() => {
+    mockDarkMode = false;
     jest.useFakeTimers();
     jest.clearAllMocks();
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as any);
   });
 
   afterEach(() => {
+    mockDarkMode = false;
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
   });
@@ -192,7 +196,7 @@ describe('ReceiveModal pilot presentation', () => {
     );
   });
 
-  it('pins the same address on Copy and opens the explorer URL from the address', () => {
+  it('pins the same address on Copy and opens the explorer URL from the explorer action', () => {
     const renderer = renderReceive();
     const copy = renderer.root
       .findAllByType('MockPressable' as any)
@@ -210,18 +214,66 @@ describe('ReceiveModal pilot presentation', () => {
       FIXTURE_ADDRESS,
     );
 
-    const addressBtn = renderer.root
+    const explorerBtn = renderer.root
       .findAllByType('MockPressable' as any)
       .find(
-        node =>
-          node.props.accessibilityLabel === `Receive address ${FIXTURE_ADDRESS}`,
+        node => node.props.accessibilityLabel === 'View address in explorer',
       );
     act(() => {
-      addressBtn!.props.onPress();
+      explorerBtn!.props.onPress();
     });
     expect(Linking.openURL).toHaveBeenCalledWith(
       `https://mempool.example/address/${FIXTURE_ADDRESS}`,
     );
+  });
+
+  it('exposes a single explorer affordance and selectable wrapping address text', () => {
+    const renderer = renderReceive();
+    const pressables = renderer.root.findAllByType('MockPressable' as any);
+    const explorerTriggers = pressables.filter(node =>
+      ['View address in explorer', `Receive address ${FIXTURE_ADDRESS}`].includes(
+        node.props.accessibilityLabel,
+      ),
+    );
+    expect(explorerTriggers).toHaveLength(1);
+    expect(explorerTriggers[0].props.accessibilityLabel).toBe(
+      'View address in explorer',
+    );
+    const addressText = renderer.root
+      .findAll(node => node.props?.children === FIXTURE_ADDRESS)
+      .find(node => node.props.selectable === true);
+    expect(addressText).toBeTruthy();
+    expect(addressText!.props.numberOfLines).toBeUndefined();
+  });
+
+  it('shows a notice when the explorer cannot be opened', async () => {
+    jest
+      .spyOn(Linking, 'openURL')
+      .mockRejectedValue(new Error('no handler'));
+    const renderer = renderReceive();
+    const explorerBtn = renderer.root
+      .findAllByType('MockPressable' as any)
+      .find(
+        node => node.props.accessibilityLabel === 'View address in explorer',
+      );
+    await act(async () => {
+      explorerBtn!.props.onPress();
+    });
+    expect(showAppNotice).toHaveBeenCalledWith(
+      'Error',
+      expect.stringContaining('explorer'),
+    );
+  });
+
+  it('preserves the exact QR payload in the dark theme', () => {
+    mockDarkMode = true;
+    const renderer = renderReceive();
+    const texts = textContent(renderer);
+    expect(texts).toContain(FIXTURE_ADDRESS);
+    expect(renderer.root.findByType('MockQR' as any).props.value).toBe(
+      FIXTURE_ADDRESS,
+    );
+    expect(texts.some(t => t.includes('Mainnet • Native SegWit'))).toBe(true);
   });
 
   it('labels a change path without changing the QR payload', () => {

@@ -57,7 +57,13 @@ const ReceiveModal: React.FC<{
     dbg('baseAPI', baseApi);
     const url = `${baseApi.replace('api', '')}address/${address}`;
     dbg('address URL', url);
-    Linking.openURL(url);
+    Linking.openURL(url).catch(error => {
+      dbg('Failed to open explorer:', error);
+      showAppNotice(
+        'Error',
+        'Could not open the explorer. Copy the address instead.',
+      );
+    });
   }, [address, baseApi]);
   const copyToClipboard = useCallback(() => {
     Clipboard.setString(address);
@@ -437,20 +443,18 @@ const ReceiveModal: React.FC<{
                 style={[styles.qrContainer, styles.noPadding]}
               />
               <View style={styles.addressContainer}>
-                <AppPressable
-                  style={styles.addressTouchable}
-                  onPress={openExplorer}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Receive address ${address}`}
-                  accessibilityHint="Opens this address in the explorer"
-                  android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                <View style={styles.addressTouchable}>
                   <View style={styles.addressTextContainer}>
-                    <AppText style={styles.addressTextInteractive}>
+                    <AppText
+                      style={styles.addressTextInteractive}
+                      selectable
+                      textBreakStrategy="simple"
+                      accessibilityLabel={`Receive address ${address}`}>
                       {address}
                     </AppText>
                   </View>
                   {isCopied && (
-                    <View style={styles.copyFeedback}>
+                    <View style={styles.copyFeedback} pointerEvents="none">
                       <Image
                         source={require('../assets/check-icon.png')}
                         style={[styles.buttonIcon, styles.copyIcon]}
@@ -459,7 +463,7 @@ const ReceiveModal: React.FC<{
                       <AppText style={styles.copyFeedbackText}>Copied!</AppText>
                     </View>
                   )}
-                </AppPressable>
+                </View>
                 <AppPressable
                   style={styles.explorerButton}
                   onPress={openExplorer}
