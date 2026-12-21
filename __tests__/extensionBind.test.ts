@@ -27,6 +27,7 @@ import {
   parseExtensionResponse,
   parsePairingCodeFromScannedData,
   encodeExtensionBindQrPayload,
+  otherExtensionBindNetwork,
   parseExtensionBindQrPayload,
 } from '../utils/extensionBind';
 
@@ -182,6 +183,28 @@ describe('extensionBind', () => {
       expect(result.valid).toBe(true);
       expect(result.pubKey).toBe(validPubKey);
       expect(result.chainCode).toBe('');
+    });
+
+    it('carries the other network beside the phone’s current network', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      const qr = encodeExtensionBindQrPayload(
+        responseBase64,
+        {
+          segwitNative: 'wpkh([abcd1234/84\'/0\'/0\']xpubTEST/0/*)#checksum',
+        },
+        {
+          segwitNative: 'wpkh([abcd1234/84\'/1\'/0\']tpubTEST/0/*)#checksum',
+        },
+      );
+      const parsed = parseExtensionBindQrPayload(qr);
+      expect(parsed?.d.segwitNative).toContain('xpubTEST');
+      expect(parsed?.dn?.segwitNative).toContain('tpubTEST');
+      expect(otherExtensionBindNetwork('mainnet')).toBe('testnet4');
+      expect(otherExtensionBindNetwork('testnet')).toBe('mainnet');
+      expect(otherExtensionBindNetwork('testnet4')).toBe('mainnet');
     });
 
     it('returns null for raw base64 and malformed wrapped payloads', async () => {

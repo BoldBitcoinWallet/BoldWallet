@@ -51,7 +51,6 @@ import {
   getKeyshareDisplayLabel,
   getReceivePath,
   resolveUseLegacyDerivationPaths,
-  decodeSendBitcoinQR,
   clearKeyshareMetadata,
   getKeyshareMetadata,
   getKeyshareSecureMetadata,
@@ -67,10 +66,14 @@ import {
   receiveUrBytesPart,
   urTypeFromPart,
 } from '../utils/urBytesQr';
-import {shouldIgnoreNonUrDuringSendScan} from '../utils/sendQrScan';
+import {
+  looksLikeSendBitcoinPipeQr,
+  parseSendBitcoinPipeQr,
+  shouldIgnoreNonUrDuringSendScan,
+  type DecodedSendBitcoinPipe,
+} from '../utils/sendQrScan';
 import {resolveStoredMempoolApiBase} from '../services/mempoolApiBase';
 import {ensureMempoolApiApplied} from '../services/apiConfigApply';
-import {validate as validateBitcoinAddress} from 'bitcoin-address-validation';
 import {useTheme} from '../theme';
 import {
   WalletService,
@@ -132,6 +135,7 @@ import {openWalletOfflineSandbox} from '../services/walletOfflineSandboxPrompt';
 import {
   parsePairingCodeFromScannedData,
   computeExtensionBindResponseQr,
+  descriptorsForBothNetworks,
   encodeExtensionBindQrPayload,
 } from '../utils/extensionBind';
 const {BBMTLibNativeModule} = NativeModules;
@@ -374,25 +378,32 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         showAppNotice('Error', 'Keyshare info is not available.');
         return;
       }
-      // Spec v2: bind ciphertext is pubkey-only. Watch-only descriptors ride
-      // in the same response QR so Chrome can derive addresses in one scan back.
+      // Spec v2: bind ciphertext is pubkey-only. One response QR carries
+      // Mainnet and Testnet4 descriptors so Chrome can switch without another scan.
       const qrDataBase64 = await computeExtensionBindResponseQr(
         pairingCode,
         pubKey,
       );
       const chainCode = await resolveChaincodeHex();
-      const descriptors = await generateAllOutputDescriptors(
-        BBMTLibNativeModule,
-        pubKey,
-        chainCode,
-        network || 'mainnet',
-        keyshare,
-        addressType || userAddressType || 'segwit-native',
-      );
+      const sets = await descriptorsForBothNetworks(network, async chain => {
+        const descriptors = await generateAllOutputDescriptors(
+          BBMTLibNativeModule,
+          pubKey,
+          chainCode,
+          chain,
+          keyshare,
+          addressType || userAddressType || 'segwit-native',
+        );
+        return {
+          legacy: descriptors.legacy,
+          segwitNative: descriptors.segwitNative,
+          segwitCompatible: descriptors.segwitCompatible,
+        };
+      });
       if (
-        !descriptors.legacy &&
-        !descriptors.segwitNative &&
-        !descriptors.segwitCompatible
+        !sets.active.legacy &&
+        !sets.active.segwitNative &&
+        !sets.active.segwitCompatible
       ) {
         extensionBindAlertShownRef.current = false;
         showAppNotice(
@@ -401,11 +412,11 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         );
         return;
       }
-      const qrPayload = encodeExtensionBindQrPayload(qrDataBase64, {
-        legacy: descriptors.legacy,
-        segwitNative: descriptors.segwitNative,
-        segwitCompatible: descriptors.segwitCompatible,
-      });
+      const qrPayload = encodeExtensionBindQrPayload(
+        qrDataBase64,
+        sets.active,
+        sets.other,
+      );
       setExtensionResponseQrData(qrPayload);
       setIsExtensionResponseQrVisible(true);
     } catch (e) {
@@ -1926,6 +1937,77 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     }
   }, []);
 
+  const finalizeExtensionSendHandoff = useCallback(
+    (decoded: DecodedSendBitcoinPipe): 'continue' | 'done' => {
+      const walletNetwork = network || 'mainnet';
+      const qrNetwork = decoded.network?.trim() || walletNetwork;
+      if (!validateBitcoinAddressEnhanced(decoded.toAddress, qrNetwork)) {
+        showAppNotice(
+          'Invalid Address',
+          'The scanned QR code contains an invalid Bitcoin address.',
+        );
+        return 'done';
+      }
+      const amountSats = Big(decoded.amountSats);
+      const feeSats = Big(decoded.feeSats);
+      if (amountSats.lte(0) || feeSats.lte(0)) {
+        showAppNotice(
+          'Invalid Amount',
+          'The scanned QR code contains invalid amount or fee values.',
+        );
+        return 'done';
+      }
+      dbg('=== WalletHome: Processing scanned QR code data ===', {
+        decoded: {
+          toAddress: decoded.toAddress,
+          amountSats: decoded.amountSats,
+          feeSats: decoded.feeSats,
+          spendingHash: decoded.spendingHash,
+          addressType: decoded.addressType,
+          derivationPath: decoded.derivationPath,
+          network: decoded.network,
+        },
+      });
+      if (decoded.addressType) {
+        setScannedAddressType(decoded.addressType);
+      }
+      if (decoded.derivationPath) {
+        setCurrentDerivationPath(decoded.derivationPath);
+      }
+      if (decoded.network) {
+        setScannedNetwork(decoded.network);
+      }
+      let utxoCount: number | undefined;
+      if (decoded.utxosJson) {
+        try {
+          const parsedUtxos = JSON.parse(decoded.utxosJson);
+          if (Array.isArray(parsedUtxos)) {
+            utxoCount = parsedUtxos.length;
+          }
+        } catch (e) {
+          dbg('WalletHome: Failed to parse utxosJson from QR', e);
+        }
+      }
+      setPendingSendParams({
+        to: decoded.toAddress,
+        amountSats,
+        feeSats,
+        spendingHash: decoded.spendingHash || '',
+        utxosJson: decoded.utxosJson || null,
+        utxoCount,
+        changeAddress: decoded.changeAddress || null,
+      });
+      setScannedFromQR(true);
+      void (async () => {
+        const hasNostrSupport = await resolveNostrTransportSupport();
+        setIsNostrTransportSupported(hasNostrSupport);
+        setIsTransportModalVisible(true);
+      })();
+      return 'done';
+    },
+    [network, resolveNostrTransportSupport],
+  );
+
   // Process scanned QR data: if raw data is a valid address for current network, open SendBitcoinModal; else try decodeSendBitcoinQR
   const processScannedQRData = useCallback(
     (qrData: string): 'continue' | 'done' => {
@@ -1974,6 +2056,14 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         setPendingExtensionPairingCode(pairingCode);
         setIsExtensionPairingModalVisible(true);
         return 'done';
+      }
+
+      if (looksLikeSendBitcoinPipeQr(trimmed)) {
+        const pipeDecoded = parseSendBitcoinPipeQr(trimmed);
+        if (pipeDecoded) {
+          return finalizeExtensionSendHandoff(pipeDecoded);
+        }
+        return 'continue';
       }
 
       // Support BIP-21 / universal pay links and plain addresses via shared parser
@@ -2038,106 +2128,9 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         );
         return 'done';
       }
-      const decoded = decodeSendBitcoinQR(trimmed) as {
-        toAddress: string;
-        amountSats: string;
-        feeSats: string;
-        spendingHash?: string;
-        addressType?: string;
-        derivationPath?: string;
-        network?: string;
-        utxosJson?: string;
-        changeAddress?: string;
-      } | null;
-      if (
-        !decoded ||
-        !decoded.toAddress ||
-        !decoded.amountSats ||
-        !decoded.feeSats
-      ) {
-        // ZXing often emits garbage while the camera is still locking onto an
-        // animated UR. Keep scanning instead of alerting and closing.
-        return 'continue';
-      }
-      // Validate Bitcoin address
-      if (!validateBitcoinAddress(decoded.toAddress)) {
-        showAppNotice(
-          'Invalid Address',
-          'The scanned QR code contains an invalid Bitcoin address.',
-        );
-        return 'done';
-      }
-      // Convert to Big for consistency
-      const amountSats = Big(decoded.amountSats);
-      const feeSats = Big(decoded.feeSats);
-      if (amountSats.lte(0) || feeSats.lte(0)) {
-        showAppNotice(
-          'Invalid Amount',
-          'The scanned QR code contains invalid amount or fee values.',
-        );
-        return 'done';
-      }
-      // Store address type, derivation path, and network from QR code if available
-      // These are critical to ensure the second device uses the same source address and network
-      dbg('=== WalletHome: Processing scanned QR code data ===', {
-        decoded: {
-          toAddress: decoded.toAddress,
-          amountSats: decoded.amountSats,
-          feeSats: decoded.feeSats,
-          spendingHash: decoded.spendingHash,
-          addressType: decoded.addressType,
-          derivationPath: decoded.derivationPath,
-          network: decoded.network,
-        },
-      });
-      if (decoded.addressType) {
-        setScannedAddressType(decoded.addressType);
-        dbg('WalletHome: Address type from QR code:', decoded.addressType);
-      }
-      if (decoded.derivationPath) {
-        setCurrentDerivationPath(decoded.derivationPath);
-        dbg(
-          'WalletHome: Derivation path from QR code:',
-          decoded.derivationPath,
-        );
-      }
-      if (decoded.network) {
-        // Keep native format from QR code (canonical 'testnet4'; legacy aliases accepted)
-        setScannedNetwork(decoded.network);
-        dbg('WalletHome: Network from QR code:', decoded.network);
-      }
-      // Optional: derive UTXO count when QR carries utxosJson
-      let utxoCount: number | undefined;
-      if (decoded.utxosJson) {
-        try {
-          const parsedUtxos = JSON.parse(decoded.utxosJson);
-          if (Array.isArray(parsedUtxos)) {
-            utxoCount = parsedUtxos.length;
-          }
-        } catch (e) {
-          dbg('WalletHome: Failed to parse utxosJson from QR', e);
-        }
-      }
-      // Store params and mark as scanned from QR
-      setPendingSendParams({
-        to: decoded.toAddress,
-        amountSats,
-        feeSats,
-        spendingHash: decoded.spendingHash || '',
-        utxosJson: decoded.utxosJson || null,
-        utxoCount,
-        changeAddress: decoded.changeAddress || null,
-      });
-      setScannedFromQR(true);
-      // Show transport selector immediately (no QR code shown since data came from scan)
-      setTimeout(async () => {
-        const hasNostrSupport = await resolveNostrTransportSupport();
-        setIsNostrTransportSupported(hasNostrSupport);
-        setIsTransportModalVisible(true);
-      }, 300);
-      return 'done';
+      return 'continue';
     },
-    [network, resolveNostrTransportSupport],
+    [finalizeExtensionSendHandoff, network, resolveNostrTransportSupport],
   );
 
   const setupSendScanListener = useCallback(() => {
@@ -2225,9 +2218,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     setSendUrProgress(null);
     if (Platform.OS === 'android') {
       if (isSendScanningRef.current || isAndroidSendScanning) {
-        BarcodeZxingScan.stopContinuousScan();
-        setIsAndroidSendScanning(false);
-        isSendScanningRef.current = false;
+        stopSendQrScan();
         setTimeout(() => {
           startAndroidSendQrScan();
         }, 250);
@@ -2238,7 +2229,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     }
     isSendScanningRef.current = true;
     setIsQRScannerVisible(true);
-  }, [isAndroidSendScanning, startAndroidSendQrScan]);
+  }, [isAndroidSendScanning, startAndroidSendQrScan, stopSendQrScan]);
 
   useEffect(() => {
     if (Platform.OS === 'android' && isAndroidSendScanning && sendUrProgress) {
@@ -2325,9 +2316,11 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         amountSats: pendingSendParams.amountSats.toString().split('.')[0],
         feeSats: pendingSendParams.feeSats.toString().split('.')[0],
         spendingHash: pendingSendParams.spendingHash,
-        addressType: addressType || '',
+        addressType:
+          (scannedFromQR && scannedAddressType) || addressType || '',
         derivationPath: currentDerivationPath,
-        network: network || 'mainnet',
+        network:
+          (scannedFromQR && scannedNetwork) || network || 'mainnet',
         fromAddress: address,
         fiatAmount: fiatFromSats(pendingSendParams.amountSats),
         fiatFees: fiatFromSats(pendingSendParams.feeSats),
@@ -2343,9 +2336,11 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         amountSats: '0',
         feeSats: '0',
         spendingHash: pendingSendParams.spendingHash || '',
-        addressType: addressType || '',
+        addressType:
+          (scannedFromQR && scannedAddressType) || addressType || '',
         derivationPath: currentDerivationPath,
-        network: network || 'mainnet',
+        network:
+          (scannedFromQR && scannedNetwork) || network || 'mainnet',
         fromAddress: address,
         fiatAmount: '0.00',
         fiatFees: '0.00',
@@ -2359,6 +2354,9 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     pendingSendParams,
     btcRate,
     addressType,
+    scannedAddressType,
+    scannedFromQR,
+    scannedNetwork,
     currentDerivationPath,
     network,
     address,
@@ -3108,6 +3106,10 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
             setInitialSendBrantaRawQr(null);
           }}
           onSend={handleSend}
+          onExtensionSendHandoff={decoded => {
+            setIsSendModalVisible(false);
+            finalizeExtensionSendHandoff(decoded);
+          }}
           onDismiss={() => sendDismissRef.current?.()}
           selectedCurrency={selectedCurrency}
         />

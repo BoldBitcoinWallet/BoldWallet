@@ -55,7 +55,9 @@ import QRScanner from './QRScanner';
 import {
   parsePairingCodeFromScannedData,
   computeExtensionBindResponseQr,
+  descriptorsForBothNetworks,
   encodeExtensionBindQrPayload,
+  sameExtensionBindNetwork,
 } from '../utils/extensionBind';
 import type {TssBackend} from '../services/tssBackend';
 import {resolveChaincodeHex} from '../services/chaincodeReader';
@@ -851,37 +853,47 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
       extensionBindHandledRef.current = true;
       setIsExtensionBindScannerVisible(false);
       try {
-        // Spec v2: bind ciphertext is pubkey-only. Watch-only descriptors ride
-        // in the same response QR so Chrome can derive addresses in one scan back.
+        // Spec v2: bind ciphertext is pubkey-only. One response QR carries
+        // Mainnet and Testnet4 descriptors so Chrome can switch without another scan.
         const qrData = await computeExtensionBindResponseQr(
           pairingCode,
           pubKey,
         );
-        // DeviceScreen already derived watch-only descriptors for this
-        // keyshare; reuse them so backend/path routing cannot drift.
-        let descriptors = keyshareInfo?.outputDescriptors;
-        if (
-          !descriptors?.legacy &&
-          !descriptors?.segwitNative &&
-          !descriptors?.segwitCompatible
-        ) {
+        const sets = await descriptorsForBothNetworks(network, async chain => {
+          const cached = keyshareInfo?.outputDescriptors;
+          if (
+            sameExtensionBindNetwork(chain, network) &&
+            cached &&
+            (cached.legacy || cached.segwitNative || cached.segwitCompatible)
+          ) {
+            return {
+              legacy: cached.legacy,
+              segwitNative: cached.segwitNative,
+              segwitCompatible: cached.segwitCompatible,
+            };
+          }
           const chainCode = await resolveChaincodeHex();
-          descriptors = await generateAllOutputDescriptors(
+          const generated = await generateAllOutputDescriptors(
             BBMTLibNativeModule,
             pubKey,
             chainCode,
-            network || 'mainnet',
+            chain,
             {
               created_at: keyshareInfo?.createdAt,
               tss_backend: keyshareInfo?.tssBackend,
             },
             'segwit-native',
           );
-        }
+          return {
+            legacy: generated.legacy,
+            segwitNative: generated.segwitNative,
+            segwitCompatible: generated.segwitCompatible,
+          };
+        });
         if (
-          !descriptors?.legacy &&
-          !descriptors?.segwitNative &&
-          !descriptors?.segwitCompatible
+          !sets.active.legacy &&
+          !sets.active.segwitNative &&
+          !sets.active.segwitCompatible
         ) {
           extensionBindHandledRef.current = false;
           showAppNotice(
@@ -890,11 +902,11 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
           );
           return;
         }
-        const qrPayload = encodeExtensionBindQrPayload(qrData, {
-          legacy: descriptors.legacy,
-          segwitNative: descriptors.segwitNative,
-          segwitCompatible: descriptors.segwitCompatible,
-        });
+        const qrPayload = encodeExtensionBindQrPayload(
+          qrData,
+          sets.active,
+          sets.other,
+        );
         setExtensionResponseQrData(qrPayload);
         setIsExtensionResponseQrVisible(true);
       } catch (e) {

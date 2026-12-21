@@ -26,7 +26,6 @@ import debounce from 'lodash/debounce';
 import Big from 'big.js';
 import {
   dbg,
-  decodeSendBitcoinQR,
   formatBitcoinDisplay,
   getCurrencySymbol,
 } from '../utils';
@@ -76,6 +75,20 @@ import {
 } from '../services/utxoCoinControl';
 import type {StoredUtxo} from '../services/repositories/UtxoRepository';
 import {scriptPubKeyFromAddress} from '../utils/scriptPubKeyFromAddress';
+import {
+  createUrDecoder,
+  formatUrFragmentProgress,
+  receiveUrBytesPart,
+  urTypeFromPart,
+  type UrBytesProgress,
+} from '../utils/urBytesQr';
+import {
+  isExtensionSendHandoffPipe,
+  looksLikeSendBitcoinPipeQr,
+  parseSendBitcoinPipeQr,
+  shouldIgnoreNonUrDuringSendScan,
+  type DecodedSendBitcoinPipe,
+} from '../utils/sendQrScan';
 const {BBMTLibNativeModule} = NativeModules;
 
 const SEND_BITCOIN_VIDEO_GUIDE_URL =
@@ -110,6 +123,8 @@ interface SendBitcoinModalProps {
   initialAmountBtc?: string;
   /** Pre-fill Branta QR for verification when opening (e.g. from WalletHome scan). */
   initialBrantaRawQr?: string;
+  /** Chrome “Review on your phone” — open co-sign transport instead of prefilling the form. */
+  onExtensionSendHandoff?: (decoded: DecodedSendBitcoinPipe) => void;
   onDismiss?: () => void;
 }
 const E8 = Big(10).pow(8);
@@ -124,6 +139,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
   initialAddress,
   initialAmountBtc,
   initialBrantaRawQr,
+  onExtensionSendHandoff,
   onDismiss,
 }) => {
   const isMountedRef = useRef(true);
@@ -150,6 +166,17 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
   const [inBtcAmount, setInBtcAmount] = useState('');
   const [inUsdAmount, setInUsdAmount] = useState('');
   const [isScannerVisible, setIsScannerVisible] = useState<boolean>(false);
+  const sendUrDecoderRef = useRef<ReturnType<typeof createUrDecoder> | null>(
+    null,
+  );
+  const [sendUrProgress, setSendUrProgress] = useState<UrBytesProgress | null>(
+    null,
+  );
+  const stopSendQrScanner = useCallback(() => {
+    sendUrDecoderRef.current = null;
+    setSendUrProgress(null);
+    setIsScannerVisible(false);
+  }, []);
   const [estimatedFee, setEstimatedFee] = useState<Big | null>(null);
   const [usingStaleFees, setUsingStaleFees] = useState(false);
   const [isCalculatingFee, setIsCalculatingFee] = useState(false);
@@ -1480,93 +1507,127 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       setInUsdAmount(spendableBalance.times(btcToFiatRate).toFixed(2));
     });
   };
-  // Handle QR scan - supports both regular addresses and send bitcoin QR format
+  const applyPipeQrToForm = useCallback(
+    (decoded: DecodedSendBitcoinPipe) => {
+      if (!validateAddressForCurrentNetwork(decoded.toAddress)) {
+        showAppNotice(
+          'Error',
+          'The scanned QR code contains an invalid Bitcoin address.',
+        );
+        return;
+      }
+      const amountSats = Big(decoded.amountSats);
+      const feeSats = Big(decoded.feeSats);
+      const amountBTC = amountSats.div(1e8);
+      if (amountSats.lte(0) || feeSats.lte(0)) {
+        showAppNotice(
+          'Error',
+          'The scanned QR code contains invalid amount or fee values.',
+        );
+        return;
+      }
+      setAddress(decoded.toAddress);
+      rememberSendAmount(amountBTC);
+      setInBtcAmount(amountBTC.toFixed(8));
+      setInUsdAmount(amountBTC.times(btcToFiatRate).toFixed(2));
+      setSpendingHash(decoded.spendingHash || '');
+      stopSendQrScanner();
+      showAppNotice(
+        'Transaction Details Loaded',
+        `Address and amount have been filled from the QR code.\n\nAddress: ${decoded.toAddress.substring(
+          0,
+          10,
+        )}...\nAmount: ${formatBitcoinDisplay(amountBTC.toNumber(), {
+          inSats: showSats,
+          formatted: balanceFormattingEnabled,
+        })}\n\nPlease review and confirm.`,
+      );
+    },
+    [
+      balanceFormattingEnabled,
+      btcToFiatRate,
+      showSats,
+      stopSendQrScanner,
+      validateAddressForCurrentNetwork,
+    ],
+  );
+
+  // Handle QR scan - supports addresses, pipe send QRs, and animated ur:bytes handoffs
   const handleQRScan = useCallback(
     (qrData: string) => {
       if (!qrData || !qrData.trim()) {
         return;
       }
+      const trimmed = qrData.trim();
 
-      if (qrData.trim().toLowerCase().startsWith('ur:')) {
+      if (
+        shouldIgnoreNonUrDuringSendScan(
+          trimmed,
+          sendUrDecoderRef.current !== null,
+        )
+      ) {
+        return;
+      }
+
+      if (trimmed.toLowerCase().startsWith('ur:')) {
+        const urType = urTypeFromPart(trimmed);
+        if (urType !== 'bytes') {
+          return;
+        }
+        if (!sendUrDecoderRef.current) {
+          sendUrDecoderRef.current = createUrDecoder();
+        }
+        const urResult = receiveUrBytesPart(sendUrDecoderRef.current, trimmed);
+        if (urResult.kind === 'progress') {
+          setSendUrProgress(urResult.progress);
+          return;
+        }
+        if (urResult.kind === 'complete') {
+          sendUrDecoderRef.current = null;
+          setSendUrProgress(null);
+          handleQRScan(urResult.payload);
+          return;
+        }
+        return;
+      }
+
+      if (looksLikeSendBitcoinPipeQr(trimmed)) {
+        const decoded = parseSendBitcoinPipeQr(trimmed);
+        if (!decoded) {
+          return;
+        }
+        if (onExtensionSendHandoff && isExtensionSendHandoffPipe(decoded)) {
+          stopSendQrScanner();
+          onExtensionSendHandoff(decoded);
+          return;
+        }
+        applyPipeQrToForm(decoded);
         return;
       }
 
       // Store raw QR for Branta resolution only when merchant verify is on
       if (isBrantaEnabled()) {
-        setBrantaRawQr(qrData.trim());
+        setBrantaRawQr(trimmed);
       }
 
       // Detect if this is a Branta ZK QR by checking for ZK parameters
       const hasBrantaParams =
         isBrantaEnabled() &&
-        qrData.includes('branta_id') &&
-        qrData.includes('branta_secret');
+        trimmed.includes('branta_id') &&
+        trimmed.includes('branta_secret');
 
-      // Check if it's a send bitcoin QR format (address|amount|fee|hash|addressType|derivationPath)
-      const decoded = decodeSendBitcoinQR(qrData) as {
-        toAddress: string;
-        amountSats: string;
-        feeSats: string;
-        spendingHash?: string;
-        addressType?: string;
-        derivationPath?: string;
-      } | null;
-      if (
-        decoded &&
-        decoded.toAddress &&
-        decoded.amountSats &&
-        decoded.feeSats
-      ) {
-        // It's a send bitcoin QR format - populate all fields
-        if (!validateAddressForCurrentNetwork(decoded.toAddress)) {
-          showAppNotice(
-            'Error',
-            'The scanned QR code contains an invalid Bitcoin address.',
-          );
-          return;
-        }
-        const amountSats = Big(decoded.amountSats);
-        const feeSats = Big(decoded.feeSats);
-        const amountBTC = amountSats.div(1e8);
-        if (amountSats.lte(0) || feeSats.lte(0)) {
-          showAppNotice(
-            'Error',
-            'The scanned QR code contains invalid amount or fee values.',
-          );
-          return;
-        }
-        // Populate form fields
-        setAddress(decoded.toAddress);
-        rememberSendAmount(amountBTC);
-        setInBtcAmount(amountBTC.toFixed(8));
-        setInUsdAmount(amountBTC.times(btcToFiatRate).toFixed(2));
-        setSpendingHash(decoded.spendingHash || '');
-        showAppNotice(
-          'Transaction Details Loaded',
-          `Address and amount have been filled from the QR code.\n\nAddress: ${decoded.toAddress.substring(
-            0,
-            10,
-          )}...\nAmount: ${formatBitcoinDisplay(amountBTC.toNumber(), {
-            inSats: showSats,
-            formatted: balanceFormattingEnabled,
-          })}\n\nPlease review and confirm.`,
-        );
-      } else if (hasBrantaParams) {
+      if (hasBrantaParams) {
         // Branta ZK QR detected — don't extract address from URI placeholder
         // The Branta effect will resolve and set the actual destination address
         // (Branta returns the real merchant address, not the bitcoin: URI placeholder)
         dbg('handleQRScan: Detected Branta ZK params, waiting for resolution');
       } else {
-        // Try to handle as bitcoin: URI or plain address
-        const extractedAddress = extractBitcoinAddressFromPaymentInput(
-          qrData.trim(),
-        );
+        const extractedAddress = extractBitcoinAddressFromPaymentInput(trimmed);
         if (extractedAddress && validateAddressForCurrentNetwork(extractedAddress)) {
           setAddress(extractedAddress);
-          // If it was a bitcoin: URI with amount parameter, extract and populate it
-          if (qrData.trim().toLowerCase().startsWith('bitcoin:')) {
+          if (trimmed.toLowerCase().startsWith('bitcoin:')) {
             try {
-              const url = new URL(qrData.trim());
+              const url = new URL(trimmed);
               const amountParam = url.searchParams.get('amount');
               if (amountParam) {
                 const amountBTC = Big(amountParam);
@@ -1580,18 +1641,14 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
               // Ignore errors in URI parsing; address was already extracted
             }
           }
-        } else {
-          showAppNotice(
-            'Invalid QR Code',
-            'The scanned QR code is not a valid Bitcoin address or send bitcoin data.',
-          );
+          stopSendQrScanner();
         }
       }
     },
     [
-      btcToFiatRate,
-      showSats,
-      balanceFormattingEnabled,
+      applyPipeQrToForm,
+      onExtensionSendHandoff,
+      stopSendQrScanner,
       validateAddressForCurrentNetwork,
     ],
   );
@@ -1870,6 +1927,8 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                     </AppPressable>
                     <AppPressable
                       onPress={() => {
+                        sendUrDecoderRef.current = null;
+                        setSendUrProgress(null);
                         setIsScannerVisible(true);
                       }}
                       style={styles.qrIconContainer}
@@ -2072,11 +2131,21 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                 </View>
                 <QRScanner
                   visible={isScannerVisible}
-                  onClose={() => setIsScannerVisible(false)}
+                  onClose={stopSendQrScanner}
                   onScan={handleQRScan}
-                  mode="single"
-                  title="Scan QR Code"
-                  subtitle="Point camera at the QR data"
+                  mode="continuous"
+                  title="Scan Send Bitcoin QR"
+                  subtitle={
+                    sendUrProgress && sendUrProgress.total > 1
+                      ? sendUrProgress.received >= sendUrProgress.total
+                        ? 'Processing send data…'
+                        : `Keep scanning animated QR: ${formatUrFragmentProgress(
+                            sendUrProgress,
+                          )}`
+                      : 'Point camera at the extension send QR'
+                  }
+                  showProgress={!!sendUrProgress && sendUrProgress.total > 1}
+                  progress={sendUrProgress || undefined}
                 />
               </SafeAreaView>
             </KeyboardAvoidingView>
