@@ -154,6 +154,44 @@ describe('extensionBind', () => {
       expect(() => encodeExtensionBindQrPayload('abc', {})).toThrow(
         /at least one output descriptor/,
       );
+      expect(() =>
+        encodeExtensionBindQrPayload('abc', {
+          legacy: '',
+          segwitNative: '',
+          segwitCompatible: '',
+        }),
+      ).toThrow(/at least one output descriptor/);
+    });
+
+    it('unwraps to a Spec v2 response the extension can still validate', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      const qr = encodeExtensionBindQrPayload(responseBase64, {
+        legacy: 'pkh([abcd1234/44\'/0\'/0\']xpubTEST/0/*)#checksum',
+        segwitNative: 'wpkh([abcd1234/84\'/0\'/0\']xpubTEST/0/*)#checksum',
+      });
+      const parsed = parseExtensionBindQrPayload(qr);
+      expect(parsed).not.toBeNull();
+      const result = await parseExtensionResponse(
+        parsed!.r,
+        pairingCode,
+        nodeSha256,
+      );
+      expect(result.valid).toBe(true);
+      expect(result.pubKey).toBe(validPubKey);
+      expect(result.chainCode).toBe('');
+    });
+
+    it('returns null for raw base64 and malformed wrapped payloads', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      expect(parseExtensionBindQrPayload(responseBase64)).toBeNull();
+      expect(parseExtensionBindQrPayload('{"t":"boldbind","v":2}')).toBeNull();
+      expect(parseExtensionBindQrPayload('not json')).toBeNull();
     });
   });
 });

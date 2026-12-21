@@ -857,21 +857,43 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
           pairingCode,
           pubKey,
         );
-        // Metadata blanks chaincode; descriptors must be generated from secure fields
-        // so the single response QR carries watch-only xpubs for Chrome.
-        const chainCode = await resolveChaincodeHex();
-        const generated = await generateAllOutputDescriptors(
-          BBMTLibNativeModule,
-          pubKey,
-          chainCode,
-          network || 'mainnet',
-          keyshareInfo?.createdAt,
-          'segwit-native',
-        );
+        // DeviceScreen already derived watch-only descriptors for this
+        // keyshare; reuse them so backend/path routing cannot drift.
+        let descriptors = keyshareInfo?.outputDescriptors;
+        if (
+          !descriptors?.legacy &&
+          !descriptors?.segwitNative &&
+          !descriptors?.segwitCompatible
+        ) {
+          const chainCode = await resolveChaincodeHex();
+          descriptors = await generateAllOutputDescriptors(
+            BBMTLibNativeModule,
+            pubKey,
+            chainCode,
+            network || 'mainnet',
+            {
+              created_at: keyshareInfo?.createdAt,
+              tss_backend: keyshareInfo?.tssBackend,
+            },
+            'segwit-native',
+          );
+        }
+        if (
+          !descriptors?.legacy &&
+          !descriptors?.segwitNative &&
+          !descriptors?.segwitCompatible
+        ) {
+          extensionBindHandledRef.current = false;
+          showAppNotice(
+            'Error',
+            'Watch-only descriptors are not available for extension binding.',
+          );
+          return;
+        }
         const qrPayload = encodeExtensionBindQrPayload(qrData, {
-          legacy: generated.legacy,
-          segwitNative: generated.segwitNative,
-          segwitCompatible: generated.segwitCompatible,
+          legacy: descriptors.legacy,
+          segwitNative: descriptors.segwitNative,
+          segwitCompatible: descriptors.segwitCompatible,
         });
         setExtensionResponseQrData(qrPayload);
         setIsExtensionResponseQrVisible(true);

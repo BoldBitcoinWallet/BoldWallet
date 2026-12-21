@@ -389,6 +389,18 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         keyshare,
         addressType || userAddressType || 'segwit-native',
       );
+      if (
+        !descriptors.legacy &&
+        !descriptors.segwitNative &&
+        !descriptors.segwitCompatible
+      ) {
+        extensionBindAlertShownRef.current = false;
+        showAppNotice(
+          'Error',
+          'Watch-only descriptors are not available for extension binding.',
+        );
+        return;
+      }
       const qrPayload = encodeExtensionBindQrPayload(qrDataBase64, {
         legacy: descriptors.legacy,
         segwitNative: descriptors.segwitNative,
