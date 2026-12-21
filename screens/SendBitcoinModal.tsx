@@ -35,7 +35,10 @@ import {useUser} from '../context/UserContext';
 import appConfigRepository, {
   CONFIG_KEYS,
 } from '../services/repositories/AppConfigRepository';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   validateBitcoinAddressEnhanced,
   waitMS,
@@ -178,6 +181,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
   selectedOutpointsRef.current = selectedOutpoints;
   pickerUtxosRef.current = pickerUtxos;
   const {theme} = useTheme();
+  const insets = useSafeAreaInsets();
   const {
     showSats,
     balanceFormattingEnabled,
@@ -627,7 +631,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       flexShrink: 1,
     },
     sendScrollContent: {
-      paddingBottom: 8,
+      paddingBottom: 16,
     },
     buttonText: {
       color: '#fff',
@@ -2020,7 +2024,11 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                   </View>
                   {renderFeeSection()}
                 </ScrollView>
-                <View style={styles.sendCancelButtons}>
+                <View
+                  style={[
+                    styles.sendCancelButtons,
+                    {paddingBottom: Math.max(insets.bottom, 8)},
+                  ]}>
                   <AppPressable
                     style={[
                       styles.sendButton,

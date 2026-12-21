@@ -54,7 +54,7 @@ jest.mock('../components/FeeRateSlider', () => {
 });
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
-  const inset = {top: 0, right: 0, bottom: 0, left: 0};
+  const inset = {top: 0, right: 0, bottom: 20, left: 0};
   return {
     SafeAreaProvider: ({children}: any) => children,
     SafeAreaView: ({children, ...props}: any) =>
@@ -70,18 +70,19 @@ jest.mock('../components/AppText', () => {
     default: (props: any) => React.createElement(Text, props, props.children),
   };
 });
+let mockDarkMode = false;
 jest.mock('../theme', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        background: '#ffffff',
-        text: '#111111',
-        textSecondary: '#666666',
+        background: mockDarkMode ? '#121212' : '#ffffff',
+        text: mockDarkMode ? '#ffffff' : '#111111',
+        textSecondary: mockDarkMode ? '#b0b0b0' : '#666666',
         textOnPrimary: '#ffffff',
         primary: '#1A2B3C',
         secondary: '#344960',
-        cardBackground: '#f8f9fa',
-        border: '#94a3b8',
+        cardBackground: mockDarkMode ? '#1e1e1e' : '#f8f9fa',
+        border: mockDarkMode ? '#333333' : '#94a3b8',
         bitcoinOrange: '#F7931A',
         accent: '#f1c40f',
         danger: '#e74c3c',
@@ -140,7 +141,11 @@ jest.mock('../services/repositories/UtxoTagRepository', () => ({
 }));
 jest.mock('../services/feeUtils', () => ({
   clampFeeRateSatVb: (n: number) => n,
-  estimateFee: jest.fn(),
+  estimateFee: jest.fn(async () => ({
+    feeSats: 500,
+    feeRate: 2,
+    fromStaleFees: false,
+  })),
   fetchFeeRates: jest.fn(async () => ({
     eco: 2,
     '1hr': 5,
@@ -168,7 +173,7 @@ jest.mock('../services/incomingUrlRouter', () => ({
   parseBitcoinUri: jest.fn(),
 }));
 jest.mock('../services/appPrompt', () => ({
-  confirmAppPrompt: jest.fn(),
+  confirmAppPrompt: jest.fn(async () => false),
   showAppNotice: jest.fn(),
 }));
 jest.mock('@react-native-clipboard/clipboard', () => ({
@@ -213,7 +218,31 @@ function texts(renderer: TestRenderer.ReactTestRenderer) {
     .map(node => node.props.children as string);
 }
 
+function joinedTexts(renderer: TestRenderer.ReactTestRenderer) {
+  const flatten = (value: unknown): string => {
+    if (typeof value === 'string' || typeof value === 'number') {
+      return String(value);
+    }
+    if (Array.isArray(value)) {
+      return value.map(flatten).join('');
+    }
+    return '';
+  };
+  return renderer.root
+    .findAll(node => node.props?.children != null)
+    .map(node => flatten(node.props.children))
+    .join(' ');
+}
+
 describe('SendBitcoinModal pilot presentation', () => {
+  beforeEach(() => {
+    mockDarkMode = false;
+  });
+
+  afterEach(() => {
+    mockDarkMode = false;
+  });
+
   it('shows a persistent recipient label and selected fiat units', async () => {
     const renderer = await renderSend();
     const content = texts(renderer);
@@ -348,5 +377,90 @@ describe('SendBitcoinModal pilot presentation', () => {
       cancel!.props.onPress();
     });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the selected fee once recipient and amount are present', async () => {
+    const renderer = await renderSend();
+    const addressInput = renderer.root
+      .findAllByType(TextInput as any)
+      .find(
+        node => node.props.accessibilityLabel === 'Recipient Bitcoin Address',
+      );
+    const amountInput = renderer.root
+      .findAllByType(TextInput as any)
+      .find(node => node.props.accessibilityLabel === 'Amount in BTC');
+    await act(async () => {
+      addressInput!.props.onChangeText(FIXTURE_ADDRESS);
+      amountInput!.props.onChangeText('0.001');
+    });
+    expect(joinedTexts(renderer)).toContain('Selected:');
+    expect(joinedTexts(renderer)).toContain('sat/vB');
+    expect(joinedTexts(renderer)).toContain('Network Fee:');
+    await act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  it('flags amounts above the wallet balance and keeps Send disabled', async () => {
+    const renderer = await renderSend();
+    const amountInput = renderer.root
+      .findAllByType(TextInput as any)
+      .find(node => node.props.accessibilityLabel === 'Amount in BTC');
+    await act(async () => {
+      amountInput!.props.onChangeText('1.5');
+    });
+    expect(joinedTexts(renderer)).toContain('Amount exceeds');
+    const send = renderer.root
+      .findAllByType('MockPressable' as any)
+      .find(node => node.props.accessibilityLabel === 'Send');
+    expect(send!.props.disabled).toBe(true);
+    await act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  it('keeps Send and Cancel in a safe-area footer outside the scroll form', async () => {
+    const renderer = await renderSend();
+    const send = renderer.root
+      .findAllByType('MockPressable' as any)
+      .find(node => node.props.accessibilityLabel === 'Send');
+    expect(send).toBeTruthy();
+    let ancestor = (send as any).parent;
+    let insideScroll = false;
+    let footerPaddingBottom = 0;
+    while (ancestor) {
+      const typeName =
+        typeof ancestor.type === 'string'
+          ? ancestor.type
+          : ancestor.type?.displayName || ancestor.type?.name || '';
+      if (typeName.includes('ScrollView')) {
+        insideScroll = true;
+      }
+      const style = ancestor.props?.style;
+      const flat = Array.isArray(style)
+        ? Object.assign({}, ...style.filter(Boolean))
+        : style;
+      if (flat && typeof flat.paddingBottom === 'number') {
+        footerPaddingBottom = Math.max(
+          footerPaddingBottom,
+          flat.paddingBottom,
+        );
+      }
+      ancestor = ancestor.parent;
+    }
+    expect(insideScroll).toBe(false);
+    expect(footerPaddingBottom).toBeGreaterThanOrEqual(20);
+  });
+
+  it('keeps recipient units and disabled Send in the dark theme', async () => {
+    mockDarkMode = true;
+    const renderer = await renderSend();
+    const content = texts(renderer);
+    expect(content).toContain('Recipient');
+    expect(content).toContain('Amount in USD ($)');
+    const send = renderer.root
+      .findAllByType('MockPressable' as any)
+      .find(node => node.props.accessibilityLabel === 'Send');
+    expect(send!.props.disabled).toBe(true);
   });
 });
