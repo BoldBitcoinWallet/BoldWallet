@@ -26,6 +26,8 @@ import {
   computeExtensionBindResponseQr,
   parseExtensionResponse,
   parsePairingCodeFromScannedData,
+  encodeExtensionBindQrPayload,
+  parseExtensionBindQrPayload,
 } from '../utils/extensionBind';
 
 describe('extensionBind', () => {
@@ -131,6 +133,27 @@ describe('extensionBind', () => {
       await expect(
         parseExtensionResponse(shortBase64, pairingCode, nodeSha256),
       ).rejects.toThrow(/expected 35 bytes/);
+    });
+  });
+
+  describe('encodeExtensionBindQrPayload', () => {
+    it('wraps the Spec v2 bind response with watch-only descriptors', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      const qr = encodeExtensionBindQrPayload(responseBase64, {
+        segwitNative: 'wpkh([abcd1234/84\'/0\'/0\']xpubTEST/0/*)#checksum',
+      });
+      const parsed = parseExtensionBindQrPayload(qr);
+      expect(parsed?.r).toBe(responseBase64);
+      expect(parsed?.d.segwitNative).toContain('wpkh(');
+    });
+
+    it('rejects a bind QR with no descriptors', () => {
+      expect(() => encodeExtensionBindQrPayload('abc', {})).toThrow(
+        /at least one output descriptor/,
+      );
     });
   });
 });

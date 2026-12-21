@@ -168,7 +168,11 @@ const WalletSkeleton: React.FC = () => {
         </View>
       </View>
       {/* Transaction List Container - match spacing from WalletHome */}
-      <View style={styles.transactionListContainer}>
+      <View
+        style={[
+          styles.transactionListContainer,
+          skeletonStyles.transactionListAlign,
+        ]}>
         <TransactionListSkeleton noContainerPadding={true} />
       </View>
     </View>
@@ -184,6 +188,9 @@ const skeletonStyles = StyleSheet.create({
     shadowOffset: {width: 0, height: 0},
     shadowOpacity: 0,
     shadowRadius: 0,
+  },
+  transactionListAlign: {
+    paddingHorizontal: 16,
   },
   balanceSkeleton: {
     width: 180,

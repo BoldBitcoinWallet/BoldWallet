@@ -6,8 +6,10 @@ import {
   StyleSheet,
   Image,
   Linking,
-
+  ScrollView,
+  useWindowDimensions,
 } from 'react-native';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import AppModal from '../components/AppModal';
 import AppPressable from '../components/AppPressable';
 import StaticQRCode from '../components/StaticQRCode';
@@ -46,7 +48,17 @@ const ReceiveModal: React.FC<{
 }) => {
   const qrRef = useRef<any>(null);
   const {theme} = useTheme();
+  const insets = useSafeAreaInsets();
+  const {height: windowHeight} = useWindowDimensions();
+  const compact = windowHeight < 740;
+  const qrSize = compact ? 148 : 200;
   const [isCopied, setIsCopied] = useState(false);
+  const openExplorer = useCallback(() => {
+    dbg('baseAPI', baseApi);
+    const url = `${baseApi.replace('api', '')}address/${address}`;
+    dbg('address URL', url);
+    Linking.openURL(url);
+  }, [address, baseApi]);
   const copyToClipboard = useCallback(() => {
     Clipboard.setString(address);
     // B2: keep this address in the active refresh set until first used.
@@ -111,13 +123,21 @@ const ReceiveModal: React.FC<{
   const styles = StyleSheet.create({
     modalContainer: {
       flex: 1,
+      width: '100%',
       justifyContent: 'center',
       alignItems: 'center',
     },
+    receiveSafeArea: {
+      flex: 1,
+      width: '100%',
+    },
+    receiveScroll: {
+      width: '100%',
+    },
     modalContent: {
       backgroundColor: theme.colors.cardBackground,
-      padding: 16,
-      paddingBottom: 0,
+      padding: compact ? 12 : 16,
+      paddingBottom: compact ? 12 : 0,
       borderRadius: 8,
       alignItems: 'center',
       width: '90%',
@@ -138,8 +158,10 @@ const ReceiveModal: React.FC<{
       justifyContent: 'space-between',
       alignItems: 'center',
       width: '100%',
-      marginBottom: 20,
-      paddingHorizontal: 4,
+      minHeight: 48,
+      marginBottom: compact ? 10 : 20,
+      paddingHorizontal: 0,
+      overflow: 'visible',
     },
     titleContainer: {
       flexDirection: 'row',
@@ -159,10 +181,15 @@ const ReceiveModal: React.FC<{
       resizeMode: 'contain',
     },
     closeButton: {
-      width: 30,
-      height: 30,
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
+      flexShrink: 0,
       backgroundColor: 'transparent',
-      borderRadius: 0,
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     closeButtonText: {
       fontSize: theme.fontSizes?.lg || 16,
@@ -177,7 +204,7 @@ const ReceiveModal: React.FC<{
       paddingHorizontal: 12,
       paddingVertical: 6,
       borderRadius: 8,
-      marginBottom: 20,
+      marginBottom: compact ? 10 : 20,
     },
     networkText: {
       fontSize: theme.fontSizes?.base || 14,
@@ -194,7 +221,7 @@ const ReceiveModal: React.FC<{
       paddingHorizontal: 12,
       paddingVertical: 8,
       borderRadius: 10,
-      marginBottom: 16,
+      marginBottom: compact ? 10 : 16,
       alignSelf: 'center',
     },
     pathChipText: {
@@ -212,7 +239,7 @@ const ReceiveModal: React.FC<{
       backgroundColor: 'white',
       padding: 8,
       borderRadius: 8,
-      marginBottom: 20,
+      marginBottom: compact ? 10 : 20,
       elevation: 2,
       shadowColor: theme.colors.shadowColor,
       shadowOffset: {width: 0, height: 1},
@@ -224,7 +251,7 @@ const ReceiveModal: React.FC<{
     },
     addressContainer: {
       width: '100%',
-      marginBottom: 20,
+      marginBottom: compact ? 12 : 20,
     },
     addressText: {
       fontSize: theme.fontSizes?.base || 14,
@@ -239,7 +266,7 @@ const ReceiveModal: React.FC<{
       backgroundColor: theme.colors.cardBackground,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      marginBottom: 16,
+      marginBottom: compact ? 10 : 16,
       position: 'relative',
     },
     addressTextContainer: {
@@ -252,8 +279,7 @@ const ReceiveModal: React.FC<{
       fontFamily: theme.fontFamilies?.monospaceMedium,
       color: theme.colors.text, // Fix dark mode readability
       textAlign: 'center',
-      textDecorationLine: 'underline',
-      textDecorationColor: theme.colors.text, // Fix dark mode readability
+      flexShrink: 1,
     },
     copyFeedback: {
       position: 'absolute',
@@ -284,6 +310,7 @@ const ReceiveModal: React.FC<{
       justifyContent: 'space-between',
       width: '100%',
       gap: 12,
+      marginTop: 12,
     },
     actionButton: {
       flex: 1,
@@ -294,11 +321,39 @@ const ReceiveModal: React.FC<{
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 12,
+      minHeight: 48,
       elevation: 2,
       shadowColor: theme.colors.shadowColor,
       shadowOffset: {width: 0, height: 1},
       shadowOpacity: 0.2,
       shadowRadius: 1.41,
+    },
+    explorerButton: {
+      marginTop: 10,
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor:
+        theme.colors.background === '#ffffff'
+          ? theme.colors.blackOverlay05
+          : theme.colors.whiteOverlay10,
+    },
+    explorerButtonText: {
+      fontSize: theme.fontSizes?.base || 14,
+      fontFamily: theme.fontFamilies?.medium,
+      color: theme.colors.text,
+      textAlign: 'center',
+    },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: 12,
     },
     actionButtonText: {
       color: theme.colors.textOnPrimary,
@@ -324,118 +379,140 @@ const ReceiveModal: React.FC<{
       animationType="fade"
       onRequestClose={onClose}>
       <GlassModalOverlay style={styles.modalContainer}>
-        <View style={styles.modalContent}>
-          <View style={styles.header}>
-            <View style={styles.titleContainer}>
-              <Image
-                source={require('../assets/bitcoin-logo.png')}
-                style={styles.bitcoinLogo}
-              />
-              <AppText style={styles.title}>Receive Bitcoin</AppText>
-            </View>
-            <AppPressable
-              onPress={() => {
-                onClose();
-              }}
-              style={styles.closeButton}
-              android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-              <Text style={styles.closeButtonText}>✖️</Text>
-            </AppPressable>
-          </View>
-          <View style={styles.networkBadge}>
-            <AppText style={styles.networkText}>
-              {capitalize(network)} • {formatAddressType(addressType)}
-            </AppText>
-          </View>
-          {receivePathInfo && (
-            <View style={styles.pathChip}>
-              <AppText style={styles.pathChipText} tone="muted">
-                {pathChain === 'change' ? 'Change' : 'Receive'} #
-                {receivePathInfo.index}:{' '}
-                <AppText style={styles.pathChipPathText} tone="muted">
-                  {receivePathInfo.path}
-                </AppText>
-              </AppText>
-            </View>
-          )}
-          <StaticQRCode
-            value={address}
-            size={200}
-            copyContent={address}
-            toastMessage="Address copied to clipboard"
-            getRef={ref => (qrRef.current = ref)}
-            style={[styles.qrContainer, styles.noPadding]}
-          />
-          <View style={styles.addressContainer}>
-            <AppPressable
-              style={styles.addressTouchable}
-              onPress={() => {
-                dbg('baseAPI', baseApi);
-                const url = `${baseApi.replace('api', '')}address/${address}`;
-                dbg('address URL', url);
-                Linking.openURL(url);
-              }}
-              android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-              <View style={styles.addressTextContainer}>
-                <AppText
-                  style={styles.addressTextInteractive}
-                  adjustsFontSizeToFit={true}
-                  numberOfLines={1}
-                  minimumFontScale={0.5}>
-                  {address}
+        <SafeAreaView
+          style={styles.receiveSafeArea}
+          edges={['top', 'bottom', 'left', 'right']}>
+          <ScrollView
+            style={styles.receiveScroll}
+            contentContainerStyle={[
+              styles.scrollContent,
+              {paddingBottom: Math.max(insets.bottom, 12)},
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            <View style={styles.modalContent}>
+              <View style={styles.header}>
+                <View style={styles.titleContainer}>
+                  <Image
+                    source={require('../assets/bitcoin-logo.png')}
+                    style={styles.bitcoinLogo}
+                  />
+                  <AppText style={styles.title}>Receive Bitcoin</AppText>
+                </View>
+                <AppPressable
+                  onPress={() => {
+                    onClose();
+                  }}
+                  style={styles.closeButton}
+                  collapsable={false}
+                  hitSlop={{top: 4, bottom: 4, left: 4, right: 4}}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close receive"
+                  android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                  <Text style={styles.closeButtonText}>✖️</Text>
+                </AppPressable>
+              </View>
+              <View style={styles.networkBadge}>
+                <AppText style={styles.networkText}>
+                  {capitalize(network)} • {formatAddressType(addressType)}
                 </AppText>
               </View>
-              <AppText style={styles.addressHint} tone="muted">
-                Tap to view in explorer
-              </AppText>
-              {isCopied && (
-                <View style={styles.copyFeedback}>
-                  <Image
-                    source={require('../assets/check-icon.png')}
-                    style={[styles.buttonIcon, styles.copyIcon]}
-                    resizeMode="contain"
-                  />
-                  <AppText style={styles.copyFeedbackText}>Copied!</AppText>
+              {receivePathInfo && (
+                <View style={styles.pathChip}>
+                  <AppText style={styles.pathChipText} tone="muted">
+                    {pathChain === 'change' ? 'Change' : 'Receive'} #
+                    {receivePathInfo.index}:{' '}
+                    <AppText style={styles.pathChipPathText} tone="muted">
+                      {receivePathInfo.path}
+                    </AppText>
+                  </AppText>
                 </View>
               )}
-            </AppPressable>
-            <View style={styles.buttonContainer}>
-              <AppPressable
-                style={styles.actionButton}
-                onPress={() => {
-                  copyToClipboard();
-                }}
-                android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                <Image
-                  source={require('../assets/paste-icon.png')}
-                  style={styles.buttonIcon}
-                  resizeMode="contain"
-                />
-                <AppText style={styles.actionButtonText} tone="onPrimary">
-                  Copy
-                </AppText>
-              </AppPressable>
-              <AppPressable
-                style={[
-                  styles.actionButton,
-                  {backgroundColor: theme.colors.secondary},
-                ]}
-                onPress={() => {
-                  shareQRCode();
-                }}
-                android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                <Image
-                  source={require('../assets/share-icon.png')}
-                  style={styles.buttonIcon}
-                  resizeMode="contain"
-                />
-                <AppText style={styles.actionButtonText} tone="onPrimary">
-                  Share
-                </AppText>
-              </AppPressable>
+              <StaticQRCode
+                value={address}
+                size={qrSize}
+                copyContent={address}
+                toastMessage="Address copied to clipboard"
+                getRef={ref => (qrRef.current = ref)}
+                style={[styles.qrContainer, styles.noPadding]}
+              />
+              <View style={styles.addressContainer}>
+                <AppPressable
+                  style={styles.addressTouchable}
+                  onPress={openExplorer}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Receive address ${address}`}
+                  accessibilityHint="Opens this address in the explorer"
+                  android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                  <View style={styles.addressTextContainer}>
+                    <AppText style={styles.addressTextInteractive}>
+                      {address}
+                    </AppText>
+                  </View>
+                  {isCopied && (
+                    <View style={styles.copyFeedback}>
+                      <Image
+                        source={require('../assets/check-icon.png')}
+                        style={[styles.buttonIcon, styles.copyIcon]}
+                        resizeMode="contain"
+                      />
+                      <AppText style={styles.copyFeedbackText}>Copied!</AppText>
+                    </View>
+                  )}
+                </AppPressable>
+                <AppPressable
+                  style={styles.explorerButton}
+                  onPress={openExplorer}
+                  accessibilityRole="link"
+                  accessibilityLabel="View address in explorer"
+                  android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                  <AppText style={styles.explorerButtonText}>
+                    View in explorer
+                  </AppText>
+                </AppPressable>
+                <View style={styles.buttonContainer}>
+                  <AppPressable
+                    style={styles.actionButton}
+                    onPress={() => {
+                      copyToClipboard();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Copy address"
+                    android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                    <Image
+                      source={require('../assets/paste-icon.png')}
+                      style={styles.buttonIcon}
+                      resizeMode="contain"
+                    />
+                    <AppText style={styles.actionButtonText} tone="onPrimary">
+                      Copy
+                    </AppText>
+                  </AppPressable>
+                  <AppPressable
+                    style={[
+                      styles.actionButton,
+                      {backgroundColor: theme.colors.secondary},
+                    ]}
+                    onPress={() => {
+                      shareQRCode();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Share address"
+                    android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                    <Image
+                      source={require('../assets/share-icon.png')}
+                      style={styles.buttonIcon}
+                      resizeMode="contain"
+                    />
+                    <AppText style={styles.actionButtonText} tone="onPrimary">
+                      Share
+                    </AppText>
+                  </AppPressable>
+                </View>
+              </View>
             </View>
-          </View>
-        </View>
+          </ScrollView>
+        </SafeAreaView>
       </GlassModalOverlay>
     </AppModal>
   );

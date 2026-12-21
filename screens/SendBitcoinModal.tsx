@@ -24,7 +24,12 @@ import QRScanner from '../components/QRScanner';
 import Clipboard from '@react-native-clipboard/clipboard';
 import debounce from 'lodash/debounce';
 import Big from 'big.js';
-import {dbg, decodeSendBitcoinQR, formatBitcoinDisplay} from '../utils';
+import {
+  dbg,
+  decodeSendBitcoinQR,
+  formatBitcoinDisplay,
+  getCurrencySymbol,
+} from '../utils';
 import {useTheme} from '../theme';
 import {useUser} from '../context/UserContext';
 import appConfigRepository, {
@@ -195,12 +200,20 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
     feeStrategyContainer: {
       marginBottom: 8,
     },
+    feeStrategyWrap: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 6,
+    },
     feeStrategyButton: {
       backgroundColor: theme.colors.cardBackground,
-      paddingVertical: 6,
+      paddingVertical: 8,
       paddingHorizontal: 10,
       borderRadius: 12,
-      marginRight: 6,
+      minWidth: 48,
+      minHeight: 48,
+      justifyContent: 'center',
+      alignItems: 'center',
       borderWidth: 1.5,
       borderColor: theme.colors.border,
     },
@@ -249,6 +262,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
     modalContainer: {
       width: '90%',
       maxHeight: '90%',
+      flexShrink: 1,
       overflow: 'hidden',
       backgroundColor: theme.colors.background,
       borderRadius: 16,
@@ -264,6 +278,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       justifyContent: 'space-between',
       alignItems: 'center',
       width: '100%',
+      minHeight: 48,
       marginBottom: 12,
       paddingHorizontal: 0,
     },
@@ -272,6 +287,8 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       alignItems: 'center',
       gap: 6,
       flex: 1,
+      flexShrink: 1,
+      minWidth: 0,
     },
     bitcoinLogo: {
       width: 20,
@@ -286,9 +303,12 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       flex: 1,
     },
     helpButton: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
+      flexShrink: 0,
+      borderRadius: 24,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -305,6 +325,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       paddingHorizontal: 12,
       fontSize: theme.fontSizes?.md || 15,
       fontFamily: theme.fontFamilies?.monospace,
+      minHeight: 48,
       maxHeight: 48,
       backgroundColor: theme.colors.cardBackground || '#FFF',
       marginBottom: 8,
@@ -340,11 +361,23 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       tintColor: theme.colors.text, // Fix dark mode visibility
     },
     pasteIconContainer: {
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
       padding: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     qrIconContainer: {
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
       padding: 8,
       marginRight: 4,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     pasteConfirm: {
       ...StyleSheet.absoluteFillObject,
@@ -445,6 +478,8 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       paddingHorizontal: 14,
       borderRadius: 8,
       minWidth: 60,
+      minHeight: 48,
+      flexShrink: 0,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -519,14 +554,43 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       marginTop: 8,
       fontSize: theme.fontSizes?.sm || 12,
       fontFamily: theme.fontFamilies?.medium,
+      color: theme.colors.warningText,
+      backgroundColor: theme.colors.warningBg,
+      borderWidth: 1,
+      borderColor: theme.colors.warningBorder,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      overflow: 'hidden',
+    },
+    recipientLabel: {
+      fontSize: theme.fontSizes?.base || 13,
+      fontFamily: theme.fontFamilies?.bold,
+      marginBottom: 6,
       color: theme.colors.textSecondary,
-      opacity: 0.85,
+    },
+    amountGroup: {
+      marginTop: 4,
+      marginBottom: 4,
+      padding: 12,
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: theme.colors.border || theme.colors.secondary,
+      backgroundColor: theme.colors.cardBackground || '#f8f9fa',
+      gap: 8,
+    },
+    selectedFeeText: {
+      fontSize: theme.fontSizes?.sm || 12,
+      fontFamily: theme.fontFamilies?.bold,
+      color: theme.colors.text,
+      marginBottom: 8,
     },
     sendCancelButtons: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       marginTop: 14,
       gap: 10,
+      flexShrink: 0,
     },
     sendButton: {
       flex: 1,
@@ -534,6 +598,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 12,
+      minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -543,8 +608,26 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 12,
+      minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    keyboardAvoid: {
+      width: '100%',
+      flexShrink: 1,
+      maxHeight: '100%',
+    },
+    sendSafeArea: {
+      width: '100%',
+      flexShrink: 1,
+      maxHeight: '100%',
+    },
+    sendScroll: {
+      flexGrow: 1,
+      flexShrink: 1,
+    },
+    sendScrollContent: {
+      paddingBottom: 8,
     },
     buttonText: {
       color: '#fff',
@@ -1614,12 +1697,15 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
         <View style={styles.feeInfoContainer}>
           <View style={styles.feeStrategyContainer}>
             <Text style={styles.feeLabel}>Network Fee:</Text>
-            <ScrollView
-              horizontal
-              removeClippedSubviews
-              keyboardShouldPersistTaps="handled"
-              overScrollMode="never"
-              showsHorizontalScrollIndicator={false}>
+            <Text style={styles.selectedFeeText}>
+              Selected:{' '}
+              {matchedStrategy === 'custom'
+                ? 'Custom'
+                : feeStrategies.find(s => s.value === matchedStrategy)?.label ??
+                  'Custom'}{' '}
+              · {displayRate} sat/vB
+            </Text>
+            <View style={styles.feeStrategyWrap}>
               {feeStrategies.map(strategy => {
                 const rate = feeRates
                   ? pickRate(feeRates, strategy.value)
@@ -1632,7 +1718,12 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                       styles.feeStrategyButton,
                       selected && styles.feeStrategyButtonSelected,
                     ]}
-                    onPress={() => handleFeeStrategyChange(strategy.value)}>
+                    onPress={() => handleFeeStrategyChange(strategy.value)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${strategy.label} fee${
+                      rate != null ? `, ${rate} sat/vB` : ''
+                    }`}
+                    accessibilityState={{selected}}>
                     <Text
                       style={[
                         styles.feeStrategyText,
@@ -1644,7 +1735,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                   </AppPressable>
                 );
               })}
-            </ScrollView>
+            </View>
           </View>
           <View style={styles.feeRateRow} pointerEvents="none">
             <Text style={styles.feeRateLabel}>{displayRate} sat/vB</Text>
@@ -1684,7 +1775,10 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
             </View>
           ) : null}
           {usingStaleFees ? (
-            <Text style={styles.staleFeeHint}>
+            <Text
+              style={styles.staleFeeHint}
+              accessibilityRole="alert"
+              accessibilityLabel="Using last known fees because of a network issue">
               Using last known fees — network issue
             </Text>
           ) : null}
@@ -1703,16 +1797,21 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
         <GlassModalOverlay style={styles.modalBackdrop}>
           <View style={styles.modalContainer}>
             <KeyboardAvoidingView
+              style={styles.keyboardAvoid}
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : -500}>
-              <SafeAreaView edges={['top', 'left', 'right']}>
+              keyboardVerticalOffset={0}>
+              <SafeAreaView
+                edges={['top', 'left', 'right']}
+                style={styles.sendSafeArea}>
                 <View style={styles.header}>
                   <View style={styles.titleContainer}>
                     <Image
                       source={require('../assets/bitcoin-logo.png')}
                       style={styles.bitcoinLogo}
                     />
-                    <AppText style={styles.title}>Send Bitcoin</AppText>
+                    <AppText style={styles.title} numberOfLines={2}>
+                      Send Bitcoin
+                    </AppText>
                   </View>
                   <AppPressable
                     onPress={openSendBitcoinVideoGuide}
@@ -1731,10 +1830,13 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                   </AppPressable>
                 </View>
                 <ScrollView
+                  style={styles.sendScroll}
                   nestedScrollEnabled
                   keyboardShouldPersistTaps="handled"
                   overScrollMode="never"
-                  showsVerticalScrollIndicator={false}>
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={styles.sendScrollContent}>
+                  <AppText style={styles.recipientLabel}>Recipient</AppText>
                   <View style={styles.inputWithIcons}>
                     <TextInput
                       style={styles.inputAddressWithIcons}
@@ -1748,6 +1850,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                       numberOfLines={2}
                       scrollEnabled
                       selectTextOnFocus
+                      accessibilityLabel="Recipient Bitcoin Address"
                     />
                     <AppPressable
                       onPress={pasteAddress}
@@ -1835,6 +1938,8 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                       onPress={handleMaxClick}
                       disabled={isCalculatingFee}
                       style={styles.balanceCardMaxButton}
+                      accessibilityRole="button"
+                      accessibilityLabel="Send maximum amount"
                       android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
                       <Text style={styles.balanceCardMaxButtonText}>Max</Text>
                     </AppPressable>
@@ -1858,86 +1963,105 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                       }
                     />
                   ) : null}
-                  <View style={styles.inputContainer}>
-                    <AppText style={styles.inputLabel}>
-                      {isSatsMode ? 'Amount in sats' : 'Amount in BTC (₿)'}
-                    </AppText>
-                    <TextInput
-                      style={[
-                        styles.input,
-                        amountExceedsBalance && styles.inputError,
-                      ]}
-                      placeholder={
-                        isSatsMode ? 'Enter sats amount' : 'Enter BTC amount'
-                      }
-                      placeholderTextColor={theme.colors.textSecondary + '80'}
-                      value={inBtcAmount}
-                      onChangeText={handleBtcChange}
-                      onFocus={() => setActiveInput('btc')}
-                      keyboardType={isSatsMode ? 'numeric' : 'decimal-pad'}
-                    />
-                    {amountExceedsBalance && (
-                      <AppText style={styles.errorText}>
-                        Amount exceeds{' '}
-                        {selectedOutpoints
-                          ? 'selected coins'
-                          : 'wallet balance'}{' '}
-                        (
-                        {formatBitcoinDisplay(spendableBalance.toNumber(), {
-                          inSats: showSats,
-                          formatted: balanceFormattingEnabled,
-                        })}
-                        )
+                  <View style={styles.amountGroup}>
+                    <View style={styles.inputContainer}>
+                      <AppText style={styles.inputLabel}>
+                        {isSatsMode ? 'Amount in sats' : 'Amount in BTC (₿)'}
                       </AppText>
-                    )}
-                  </View>
-                  <View style={styles.inputContainer}>
-                    <AppText style={styles.inputLabel}>
-                      Amount in {selectedCurrency} ($)
-                    </AppText>
-                    <TextInput
-                      style={styles.input}
-                      placeholder={`Or ${selectedCurrency} amount`}
-                      placeholderTextColor={theme.colors.textSecondary + '80'}
-                      value={inUsdAmount}
-                      onFocus={() => setActiveInput('usd')}
-                      onChangeText={handleUsdChange}
-                      keyboardType="decimal-pad"
-                    />
+                      <TextInput
+                        style={[
+                          styles.input,
+                          amountExceedsBalance && styles.inputError,
+                        ]}
+                        placeholder={
+                          isSatsMode ? 'Enter sats amount' : 'Enter BTC amount'
+                        }
+                        placeholderTextColor={theme.colors.textSecondary + '80'}
+                        value={inBtcAmount}
+                        onChangeText={handleBtcChange}
+                        onFocus={() => setActiveInput('btc')}
+                        keyboardType={isSatsMode ? 'numeric' : 'decimal-pad'}
+                        accessibilityLabel={
+                          isSatsMode ? 'Amount in sats' : 'Amount in BTC'
+                        }
+                      />
+                      {amountExceedsBalance && (
+                        <AppText style={styles.errorText}>
+                          Amount exceeds{' '}
+                          {selectedOutpoints
+                            ? 'selected coins'
+                            : 'wallet balance'}{' '}
+                          (
+                          {formatBitcoinDisplay(spendableBalance.toNumber(), {
+                            inSats: showSats,
+                            formatted: balanceFormattingEnabled,
+                          })}
+                          )
+                        </AppText>
+                      )}
+                    </View>
+                    <View style={styles.inputContainer}>
+                      <AppText style={styles.inputLabel}>
+                        {`Amount in ${selectedCurrency} (${getCurrencySymbol(
+                          selectedCurrency,
+                        )})`}
+                      </AppText>
+                      <TextInput
+                        style={styles.input}
+                        placeholder={`Or ${selectedCurrency} amount`}
+                        placeholderTextColor={theme.colors.textSecondary + '80'}
+                        value={inUsdAmount}
+                        onFocus={() => setActiveInput('usd')}
+                        onChangeText={handleUsdChange}
+                        keyboardType="decimal-pad"
+                        accessibilityLabel={`Amount in ${selectedCurrency}`}
+                      />
+                    </View>
                   </View>
                   {renderFeeSection()}
-                  <View style={styles.sendCancelButtons}>
-                    <AppPressable
-                      style={[
-                        styles.sendButton,
-                        (!address ||
-                          !btcAmount ||
-                          isCalculatingFee ||
-                          !estimatedFee) &&
-                          styles.disabledButton,
-                      ]}
-                      onPress={handleSendClick}
-                      disabled={
+                </ScrollView>
+                <View style={styles.sendCancelButtons}>
+                  <AppPressable
+                    style={[
+                      styles.sendButton,
+                      (!address ||
+                        !btcAmount ||
+                        isCalculatingFee ||
+                        !estimatedFee) &&
+                        styles.disabledButton,
+                    ]}
+                    onPress={handleSendClick}
+                    disabled={
+                      !address ||
+                      !btcAmount ||
+                      isCalculatingFee ||
+                      !estimatedFee
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel="Send"
+                    accessibilityState={{
+                      disabled:
                         !address ||
                         !btcAmount ||
                         isCalculatingFee ||
-                        !estimatedFee
-                      }
-                      android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                      <AppText style={styles.buttonText} tone="onPrimary">
-                        Send
-                      </AppText>
-                    </AppPressable>
-                    <AppPressable
-                      style={styles.cancelButton}
-                      onPress={() => {
-                        onClose();
-                      }}
-                      android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                      <AppText style={styles.buttonText}>Cancel</AppText>
-                    </AppPressable>
-                  </View>
-                </ScrollView>
+                        !estimatedFee,
+                    }}
+                    android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                    <AppText style={styles.buttonText} tone="onPrimary">
+                      Send
+                    </AppText>
+                  </AppPressable>
+                  <AppPressable
+                    style={styles.cancelButton}
+                    onPress={() => {
+                      onClose();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancel"
+                    android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
+                    <AppText style={styles.buttonText}>Cancel</AppText>
+                  </AppPressable>
+                </View>
                 <QRScanner
                   visible={isScannerVisible}
                   onClose={() => setIsScannerVisible(false)}

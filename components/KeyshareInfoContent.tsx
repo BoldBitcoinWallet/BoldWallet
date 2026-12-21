@@ -32,6 +32,7 @@ import {
   dbg,
   formatKeyshareCreatedAt,
   formatKeyshareCreatedAtLong,
+  generateAllOutputDescriptors,
 } from '../utils';
 import {
   parseKeyshareJsonForDevView,
@@ -54,8 +55,10 @@ import QRScanner from './QRScanner';
 import {
   parsePairingCodeFromScannedData,
   computeExtensionBindResponseQr,
+  encodeExtensionBindQrPayload,
 } from '../utils/extensionBind';
 import type {TssBackend} from '../services/tssBackend';
+import {resolveChaincodeHex} from '../services/chaincodeReader';
 
 const TSS_BACKEND_LOGO = {
   dkls23: require('../assets/0xcarbon-lib.png'),
@@ -848,12 +851,29 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
       extensionBindHandledRef.current = true;
       setIsExtensionBindScannerVisible(false);
       try {
-        // Spec v2: pubkey only — master chaincode never leaves the device.
+        // Spec v2: bind ciphertext is pubkey-only. Watch-only descriptors ride
+        // in the same response QR so Chrome can derive addresses in one scan back.
         const qrData = await computeExtensionBindResponseQr(
           pairingCode,
           pubKey,
         );
-        setExtensionResponseQrData(qrData);
+        // Metadata blanks chaincode; descriptors must be generated from secure fields
+        // so the single response QR carries watch-only xpubs for Chrome.
+        const chainCode = await resolveChaincodeHex();
+        const generated = await generateAllOutputDescriptors(
+          BBMTLibNativeModule,
+          pubKey,
+          chainCode,
+          network || 'mainnet',
+          keyshareInfo?.createdAt,
+          'segwit-native',
+        );
+        const qrPayload = encodeExtensionBindQrPayload(qrData, {
+          legacy: generated.legacy,
+          segwitNative: generated.segwitNative,
+          segwitCompatible: generated.segwitCompatible,
+        });
+        setExtensionResponseQrData(qrPayload);
         setIsExtensionResponseQrVisible(true);
       } catch (e) {
         dbg('Extension bind qrData computation failed:', e);
@@ -861,7 +881,7 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
         showAppNotice('Error', 'Failed to generate response QR.');
       }
     },
-    [keyshareInfo?.pubKey],
+    [keyshareInfo, network],
   );
 
   const handleToggleWalletInfo = useCallback(() => {
@@ -1850,6 +1870,8 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
         qrSize={320}
         contentMaxWidth={400}
         qrContentStyle={screenStyles.extensionResponseQrPadding}
+        ecl="M"
+        showLogo={false}
       />
     </SafeAreaView>
   );

@@ -78,6 +78,68 @@ export type ParseExtensionResponseResult = {
   valid: boolean;
 };
 
+export type ExtensionBindDescriptors = {
+  legacy?: string;
+  segwitNative?: string;
+  segwitCompatible?: string;
+};
+
+export type ExtensionBindQrPayload = {
+  t: 'boldbind';
+  v: 2;
+  r: string;
+  d: ExtensionBindDescriptors;
+};
+
+/**
+ * Wrap the Spec v2 bind ciphertext with watch-only output descriptors.
+ * Chrome scans this single response QR: bind proof + account xpubs, no master chaincode.
+ */
+export function encodeExtensionBindQrPayload(
+  responseBase64: string,
+  descriptors: ExtensionBindDescriptors,
+): string {
+  const payload: ExtensionBindQrPayload = {
+    t: 'boldbind',
+    v: 2,
+    r: responseBase64,
+    d: {
+      legacy: descriptors.legacy || undefined,
+      segwitNative: descriptors.segwitNative || undefined,
+      segwitCompatible: descriptors.segwitCompatible || undefined,
+    },
+  };
+  if (
+    !payload.d.legacy &&
+    !payload.d.segwitNative &&
+    !payload.d.segwitCompatible
+  ) {
+    throw new Error('Extension bind QR requires at least one output descriptor');
+  }
+  return JSON.stringify(payload);
+}
+
+export function parseExtensionBindQrPayload(
+  raw: string,
+): ExtensionBindQrPayload | null {
+  const s = raw.trim();
+  if (!s.startsWith('{')) return null;
+  try {
+    const parsed = JSON.parse(s) as Partial<ExtensionBindQrPayload>;
+    if (parsed?.t !== 'boldbind' || parsed?.v !== 2 || typeof parsed.r !== 'string') {
+      return null;
+    }
+    return {
+      t: 'boldbind',
+      v: 2,
+      r: parsed.r,
+      d: parsed.d && typeof parsed.d === 'object' ? parsed.d : {},
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Extension-side: decipher response QR, extract pub_key, validate checksum.
  * Spec v2: payload = pub_key only (33 bytes). chainCode is always '' —

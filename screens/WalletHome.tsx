@@ -55,6 +55,7 @@ import {
   clearKeyshareMetadata,
   getKeyshareMetadata,
   getKeyshareSecureMetadata,
+  generateAllOutputDescriptors,
   hasWalletKeyshareInSecureStorage,
   KEYSHARE_STORAGE_KEY,
 } from '../utils';
@@ -131,6 +132,7 @@ import {openWalletOfflineSandbox} from '../services/walletOfflineSandboxPrompt';
 import {
   parsePairingCodeFromScannedData,
   computeExtensionBindResponseQr,
+  encodeExtensionBindQrPayload,
 } from '../utils/extensionBind';
 const {BBMTLibNativeModule} = NativeModules;
 
@@ -264,34 +266,6 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     percentage: number;
   } | null>(null);
 
-  const proceedWithExtensionBind = useCallback(async (pairingCode: string) => {
-    try {
-      const keyshare = await getKeyshareMetadata();
-      if (!keyshare) {
-        extensionBindAlertShownRef.current = false;
-        showAppNotice('Error', 'Keyshare not found.');
-        return;
-      }
-      const pubKey = keyshare.pub_key || '';
-      if (!pubKey) {
-        extensionBindAlertShownRef.current = false;
-        showAppNotice('Error', 'Keyshare info is not available.');
-        return;
-      }
-      // Spec v2: pubkey only — master chaincode never leaves the device.
-      const qrDataBase64 = await computeExtensionBindResponseQr(
-        pairingCode,
-        pubKey,
-      );
-      setExtensionResponseQrData(qrDataBase64);
-      setIsExtensionResponseQrVisible(true);
-    } catch (e) {
-      dbg('Extension bind from scan failed:', e);
-      extensionBindAlertShownRef.current = false;
-      showAppNotice('Error', 'Failed to generate response QR.');
-    }
-  }, []);
-
   const [initialSendAddress, setInitialSendAddress] = useState<string | null>(
     null,
   );
@@ -386,6 +360,48 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     showWalletTab,
     refresh: refreshUserContext,
   } = useUser();
+  const proceedWithExtensionBind = useCallback(async (pairingCode: string) => {
+    try {
+      const keyshare = await getKeyshareMetadata();
+      if (!keyshare) {
+        extensionBindAlertShownRef.current = false;
+        showAppNotice('Error', 'Keyshare not found.');
+        return;
+      }
+      const pubKey = keyshare.pub_key || '';
+      if (!pubKey) {
+        extensionBindAlertShownRef.current = false;
+        showAppNotice('Error', 'Keyshare info is not available.');
+        return;
+      }
+      // Spec v2: bind ciphertext is pubkey-only. Watch-only descriptors ride
+      // in the same response QR so Chrome can derive addresses in one scan back.
+      const qrDataBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        pubKey,
+      );
+      const chainCode = await resolveChaincodeHex();
+      const descriptors = await generateAllOutputDescriptors(
+        BBMTLibNativeModule,
+        pubKey,
+        chainCode,
+        network || 'mainnet',
+        keyshare,
+        addressType || userAddressType || 'segwit-native',
+      );
+      const qrPayload = encodeExtensionBindQrPayload(qrDataBase64, {
+        legacy: descriptors.legacy,
+        segwitNative: descriptors.segwitNative,
+        segwitCompatible: descriptors.segwitCompatible,
+      });
+      setExtensionResponseQrData(qrPayload);
+      setIsExtensionResponseQrVisible(true);
+    } catch (e) {
+      dbg('Extension bind from scan failed:', e);
+      extensionBindAlertShownRef.current = false;
+      showAppNotice('Error', 'Failed to generate response QR.');
+    }
+  }, [addressType, network, userAddressType]);
   // Always read from app config (not `apiBase || …`) so testnet never sticks to a stale mainnet URL.
   const resolvedWalletApi = resolveStoredMempoolApiBase(network);
   // Keep local state in sync with UserContext
@@ -1155,13 +1171,17 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         borderColor: theme.colors.warning + '55',
       },
       pendingChipText: {
-        fontSize: 11,
+        fontSize: 13,
         fontFamily: theme.fontFamilies?.medium,
         color: theme.colors.warningLight,
         letterSpacing: 0.15,
         includeFontPadding: false,
         textAlign: 'center',
         maxWidth: '100%',
+      },
+      balanceAmountText: {
+        width: '100%',
+        textAlign: 'center',
       },
     }),
     balanceContainer: {
@@ -1172,6 +1192,39 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
       borderColor: isDarkMode
         ? theme.colors.whiteOverlay25 // Match eye and sats button border color in dark mode
         : theme.colors.whiteOverlay15, // Original light mode border
+    },
+    balanceBTC: {
+      ...createStyles(theme).balanceBTC,
+      width: '100%' as const,
+      fontSize: Platform.OS === 'android' ? 16 : 18,
+      lineHeight: Platform.OS === 'android' ? 20 : 22,
+    },
+    balanceFiat: {
+      ...createStyles(theme).balanceFiat,
+      width: '100%' as const,
+    },
+    transactionListContainer: {
+      ...createStyles(theme).transactionListContainer,
+      paddingHorizontal: 16,
+    },
+    balanceContentContainer: {
+      ...createStyles(theme).balanceContentContainer,
+      alignItems: 'stretch' as const,
+      alignSelf: 'stretch' as const,
+    },
+    balanceEyeIcon: {
+      ...createStyles(theme).balanceEyeIcon,
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
+    },
+    balanceUnitToggle: {
+      ...createStyles(theme).balanceUnitToggle,
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
     },
   };
   const headerLeft = React.useCallback(
@@ -2325,13 +2378,12 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     if (pendingSats === 0) {
       return '';
     }
-    const amt = (Math.abs(pendingSats) / 1e8)
-      .toFixed(8)
-      .replace(/\.?0+$/, '');
-    return pendingSats > 0
-      ? `⏳ +${amt} BTC incoming`
-      : `⏳ −${amt} BTC outgoing`;
-  }, [pendingSats]);
+    const amt = formatBitcoinDisplay(Math.abs(pendingSats) / 1e8, {
+      inSats: showSats,
+      formatted: balanceFormattingEnabled,
+    });
+    return pendingSats > 0 ? `⏳ +${amt} incoming` : `⏳ −${amt} outgoing`;
+  }, [pendingSats, showSats, balanceFormattingEnabled]);
 
   const sendModalRate = useMemo(() => {
     try {
@@ -2400,12 +2452,12 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
                       }`}
                       accessibilityHint="Double tap to toggle balance visibility"
                       accessibilityRole="button">
-                      <Animated.View style={shimmerAnimStyle}>
+                      <Animated.View
+                        style={[shimmerAnimStyle, styles.balanceAmountText]}>
                         <Text
                           style={styles.balanceBTC}
-                          numberOfLines={1}
-                          adjustsFontSizeToFit={true}
-                          minimumFontScale={0.4}
+                          numberOfLines={2}
+                          adjustsFontSizeToFit={false}
                           allowFontScaling={true}>
                           {isBlurred
                             ? showSats
@@ -2449,12 +2501,12 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
                         }`}
                         accessibilityHint="Double tap to toggle balance visibility"
                         accessibilityRole="button">
-                        <Animated.View style={shimmerAnimStyle}>
+                        <Animated.View
+                          style={[shimmerAnimStyle, styles.balanceAmountText]}>
                           <Text
                             style={styles.balanceFiat}
-                            numberOfLines={1}
-                            adjustsFontSizeToFit={true}
-                            minimumFontScale={0.5}
+                            numberOfLines={2}
+                            adjustsFontSizeToFit={false}
                             allowFontScaling={true}>
                             {isBlurred
                               ? `${getCurrencySymbol(selectedCurrency)} ******`
@@ -2483,7 +2535,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
                         style={styles.pendingChipText}
                         numberOfLines={1}
                         adjustsFontSizeToFit
-                        minimumFontScale={0.6}
+                        minimumFontScale={0.85}
                         allowFontScaling
                         ellipsizeMode="clip"
                         accessibilityLabel={pendingChipLabel}>
@@ -2995,6 +3047,8 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         qrSize={320}
         contentMaxWidth={400}
         qrContentStyle={extensionQrModalStyles.qrPadding}
+        ecl="M"
+        showLogo={false}
       />
       <ExtensionPairingModal
         visible={isExtensionPairingModalVisible}
