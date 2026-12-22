@@ -85,7 +85,7 @@ export const lightTheme: Theme = {
     disabled: '#cbd5e1',
     border: '#DCE3EA', // Extension line
     textOnPrimary: '#ffffff',
-    sent: '#C62828', // 5.62:1 on white (WCAG AA for amount text)
+    sent: '#B45309', // Deepened Bitcoin orange for light surfaces, 5.02:1 on white
     received: '#15803D', // 5.02:1 on white (WCAG AA for amount text)
     buttonText: '#ffffff',
     disabledText: '#777',
@@ -174,7 +174,7 @@ export const darkTheme: Theme = {
     disabled: '#424242', // Dark disabled
     border: '#343638', // Extension line
     textOnPrimary: '#FFFFFF', // White on primary
-    sent: '#FF6B6B', // Soft red for sent
+    sent: '#F7931A', // Bitcoin orange, 8.16:1 on #121212
     received: '#66BB6A', // Softer green
     buttonText: '#FFFFFF', // White text
     disabledText: '#757575', // Gray disabled text
@@ -265,7 +265,7 @@ export const themes = {
       disabled: '#cbd5e1',
       border: '#DCE3EA',
       textOnPrimary: '#ffffff',
-      sent: '#C62828',
+      sent: '#B45309',
       received: '#15803D',
       buttonText: '#ffffff',
       disabledText: '#777',

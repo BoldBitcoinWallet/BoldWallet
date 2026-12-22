@@ -361,30 +361,19 @@ const ReceiveModal: React.FC<{
       alignItems: 'center',
       paddingVertical: 12,
     },
+    shareButtonFill: {
+      backgroundColor:
+        theme.colors.background === '#ffffff'
+          ? theme.colors.secondary
+          : '#006B60',
+    },
     actionButtonText: {
       color: theme.colors.textOnPrimary,
       fontSize: theme.fontSizes?.lg || 16,
       fontFamily: theme.fontFamilies?.bold,
       marginLeft: 8,
     },
-    // Share sits on secondary: bright teal in dark needs dark ink.
-    shareButtonText: {
-      color:
-        theme.colors.background === '#ffffff'
-          ? theme.colors.textOnPrimary
-          : '#082422',
-      fontSize: theme.fontSizes?.lg || 16,
-      fontFamily: theme.fontFamilies?.bold,
-      marginLeft: 8,
-    },
-    shareButtonIcon: {
-      width: 20,
-      height: 20,
-      tintColor:
-        theme.colors.background === '#ffffff'
-          ? theme.colors.textOnPrimary
-          : '#082422',
-    },
+
     buttonIcon: {
       width: 20,
       height: 20,
@@ -511,10 +500,7 @@ const ReceiveModal: React.FC<{
                     </AppText>
                   </AppPressable>
                   <AppPressable
-                    style={[
-                      styles.actionButton,
-                      {backgroundColor: theme.colors.secondary},
-                    ]}
+                    style={[styles.actionButton, styles.shareButtonFill]}
                     onPress={() => {
                       shareQRCode();
                     }}
@@ -523,10 +509,12 @@ const ReceiveModal: React.FC<{
                     android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
                     <Image
                       source={require('../assets/share-icon.png')}
-                      style={styles.shareButtonIcon}
+                      style={styles.buttonIcon}
                       resizeMode="contain"
                     />
-                    <AppText style={styles.shareButtonText}>Share</AppText>
+                    <AppText style={styles.actionButtonText} tone="onPrimary">
+                      Share
+                    </AppText>
                   </AppPressable>
                 </View>
               </View>

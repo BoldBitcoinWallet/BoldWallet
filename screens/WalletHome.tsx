@@ -2697,10 +2697,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
               accessibilityRole="button"
               accessibilityState={{disabled: isCheckingBalanceForSend}}>
               {isCheckingBalanceForSend ? (
-                <ActivityIndicator
-                  size="small"
-                  color={isDarkMode ? '#211203' : theme.colors.white}
-                />
+                <ActivityIndicator size="small" color={theme.colors.white} />
               ) : (
                 <>
                   <Image
@@ -2818,10 +2815,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
               accessibilityHint="Double tap to view your Bitcoin address and QR code"
               accessibilityRole="button">
               {isReceiveBusy ? (
-                <ActivityIndicator
-                  size="small"
-                  color={isDarkMode ? '#082422' : '#FFFFFF'}
-                />
+                <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <>
                   <Image

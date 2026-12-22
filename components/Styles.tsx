@@ -789,10 +789,8 @@ export const createStyles = (theme: Theme): Styles => ({
   },
   sendButton: {
     flex: 1,
-    backgroundColor:
-      theme.colors.background === '#ffffff'
-        ? theme.colors.accent
-        : theme.colors.bitcoinOrange,
+    // Deepened Bitcoin orange in both themes so the light label stays AA.
+    backgroundColor: '#BC5100',
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -836,7 +834,8 @@ export const createStyles = (theme: Theme): Styles => ({
   },
   receiveButton: {
     flex: 1,
-    backgroundColor: theme.colors.secondary,
+    // Deep teal in both themes so the light label stays AA.
+    backgroundColor: '#006B60',
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -873,28 +872,22 @@ export const createStyles = (theme: Theme): Styles => ({
   receiveButtonText: {
     fontSize: theme.fontSizes?.lg || 16,
     fontFamily: theme.fontFamilies?.bold,
-    // Dark secondary is bright teal: dark ink reads on it, white does not.
-    color:
-      theme.colors.background === '#ffffff' ? theme.colors.white : '#082422',
+    color: theme.colors.white,
   },
   sendButtonText: {
     fontSize: theme.fontSizes?.lg || 16,
     fontFamily: theme.fontFamilies?.bold,
-    // Dark send sits on bitcoinOrange: warm dark ink, not white (2.3:1).
-    color:
-      theme.colors.background === '#ffffff' ? theme.colors.white : '#211203',
+    color: theme.colors.white,
   },
   sendButtonIcon: {
     width: 18,
     height: 18,
-    tintColor:
-      theme.colors.background === '#ffffff' ? theme.colors.white : '#211203',
+    tintColor: theme.colors.white,
   },
   receiveButtonIcon: {
     width: 18,
     height: 18,
-    tintColor:
-      theme.colors.background === '#ffffff' ? theme.colors.white : '#082422',
+    tintColor: theme.colors.white,
   },
   actionButtonText: {
     fontSize: theme.fontSizes?.base || 14,

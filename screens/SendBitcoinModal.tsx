@@ -625,7 +625,8 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
     },
     sendButton: {
       flex: 1,
-      backgroundColor: theme.colors.bitcoinOrange,
+      // Deepened Bitcoin orange in both themes so the light label stays AA.
+      backgroundColor: '#BC5100',
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 12,
@@ -635,7 +636,11 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
     },
     cancelButton: {
       flex: 1,
-      backgroundColor: theme.colors.secondary || theme.colors.border,
+      // Dark secondary is bright teal; deepen it there for the light label.
+      backgroundColor:
+        theme.colors.background === '#ffffff'
+          ? theme.colors.secondary || theme.colors.border
+          : '#006B60',
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 12,
@@ -665,16 +670,13 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       fontSize: theme.fontSizes?.md || 15,
       fontFamily: theme.fontFamilies?.bold,
     },
-    // Orange fills both themes: warm dark ink (white is only 2.3:1).
     sendButtonText: {
-      color: '#211203',
+      color: '#fff',
       fontSize: theme.fontSizes?.md || 15,
       fontFamily: theme.fontFamilies?.bold,
     },
-    // Dark secondary is bright teal: dark ink there, white on light slate.
     cancelButtonText: {
-      color:
-        theme.colors.background === '#ffffff' ? '#fff' : '#082422',
+      color: '#fff',
       fontSize: theme.fontSizes?.md || 15,
       fontFamily: theme.fontFamilies?.bold,
     },
