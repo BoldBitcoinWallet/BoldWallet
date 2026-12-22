@@ -100,7 +100,7 @@ const StepContentReveal = ({
 };
 
 const WalletSetupScreen = ({navigation}: {navigation: any}) => {
-  const {theme} = useTheme();
+  const {theme, isLight: themeIsLight} = useTheme();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<SetupMode | null>(null);
   const [transport, setTransport] = useState<SetupTransport | null>(null);
@@ -110,7 +110,7 @@ const WalletSetupScreen = ({navigation}: {navigation: any}) => {
   const [activeStep, setActiveStep] = useState<SetupStep>('phones');
   const [stepDirection, setStepDirection] = useState<1 | -1>(1);
 
-  const isLight = theme.colors.background === '#ffffff';
+  const isLight = themeIsLight ?? theme.colors.background === '#ffffff';
   const accent = isLight ? theme.colors.primary : theme.colors.bitcoinOrange;
   const canContinue = mode !== null && transport !== null;
 

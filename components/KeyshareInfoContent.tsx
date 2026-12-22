@@ -168,10 +168,10 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
   keyshareInfo,
   network,
 }) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const floatingScrollPadding = useFloatingScrollPadding();
   const styles = createStyles(theme);
-  const isLightTheme = theme.colors.background === '#ffffff';
+  const isLightTheme = isLight ?? theme.colors.background === '#ffffff';
   const screenStyles = React.useMemo(
     () =>
       StyleSheet.create({
@@ -244,10 +244,180 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
           fontSize: 11,
           color: theme.colors.text,
         },
-        walletInfoRowUniform: {
-          minHeight: 36,
-          paddingVertical: 5,
+        walletDashboard: {
+          gap: 10,
+          marginTop: 4,
+          marginBottom: 12,
+        },
+        dashboardIdentityCard: {
+          flexDirection: 'row' as const,
           alignItems: 'center' as const,
+          gap: 12,
+          minHeight: 76,
+          padding: 14,
+          borderRadius: 18,
+          backgroundColor: theme.colors.cardBackground,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          shadowColor: theme.colors.shadowColor,
+          shadowOffset: {width: 0, height: 1},
+          shadowOpacity: 0.1,
+          shadowRadius: 2,
+          elevation: 2,
+        },
+        dashboardFingerprintBadge: {
+          width: 48,
+          height: 48,
+          borderRadius: 14,
+          alignItems: 'center' as const,
+          justifyContent: 'center' as const,
+          flexShrink: 0,
+        },
+        dashboardFingerprintIcon: {
+          width: 26,
+          height: 26,
+        },
+        dashboardIdentityText: {
+          flex: 1,
+          minWidth: 0,
+        },
+        dashboardIdentityValue: {
+          fontSize: theme.fontSizes?.lg || 16,
+          lineHeight: 22,
+          fontFamily: theme.fontFamilies?.monospaceBold,
+          color: theme.colors.text,
+          marginTop: 1,
+        },
+        dashboardMeta: {
+          fontSize: theme.fontSizes?.xs || 10,
+          lineHeight: 15,
+          fontFamily: theme.fontFamilies?.regular,
+          color: theme.colors.textSecondary,
+          marginTop: 1,
+        },
+        dashboardInfoIcon: {
+          width: 18,
+          height: 18,
+          tintColor: theme.colors.textSecondary,
+          flexShrink: 0,
+        },
+        dashboardGrid: {
+          flexDirection: 'row' as const,
+          flexWrap: 'wrap' as const,
+          gap: 10,
+        },
+        dashboardTile: {
+          flexBasis: '47%' as const,
+          flexGrow: 1,
+          minWidth: 138,
+          minHeight: 104,
+          padding: 12,
+          borderRadius: 16,
+          backgroundColor: theme.colors.cardBackground,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          shadowColor: theme.colors.shadowColor,
+          shadowOffset: {width: 0, height: 1},
+          shadowOpacity: 0.08,
+          shadowRadius: 2,
+          elevation: 1,
+        },
+        dashboardTileIconWell: {
+          width: 36,
+          height: 36,
+          borderRadius: 12,
+          alignItems: 'center' as const,
+          justifyContent: 'center' as const,
+          marginBottom: 10,
+          backgroundColor: isLightTheme
+            ? theme.colors.blackOverlay05
+            : theme.colors.whiteOverlay08,
+        },
+        dashboardTileIconWellBrand: {
+          backgroundColor: theme.colors.secondary,
+        },
+        dashboardTileIconWellPrimary: {
+          backgroundColor: theme.colors.primary,
+        },
+        dashboardTileValue: {
+          fontSize: theme.fontSizes?.base || 14,
+          lineHeight: 19,
+          fontFamily: theme.fontFamilies?.bold,
+          color: theme.colors.text,
+          marginTop: 2,
+        },
+        dashboardTileValueMono: {
+          fontFamily: theme.fontFamilies?.monospaceBold,
+        },
+        capabilityGrid: {
+          flexDirection: 'row' as const,
+          gap: 10,
+        },
+        capabilityCard: {
+          flex: 1,
+          minWidth: 0,
+          minHeight: 72,
+          flexDirection: 'row' as const,
+          alignItems: 'center' as const,
+          gap: 10,
+          padding: 12,
+          borderRadius: 16,
+          backgroundColor: theme.colors.cardBackground,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+        },
+        capabilityIconWell: {
+          width: 36,
+          height: 36,
+          borderRadius: 18,
+          alignItems: 'center' as const,
+          justifyContent: 'center' as const,
+          flexShrink: 0,
+          backgroundColor: theme.colors.success + '22',
+        },
+        capabilityIconWellDisabled: {
+          backgroundColor: isLightTheme
+            ? theme.colors.blackOverlay05
+            : theme.colors.whiteOverlay08,
+        },
+        capabilityIcon: {
+          width: 20,
+          height: 20,
+          tintColor: theme.colors.success,
+        },
+        capabilityIconDisabled: {
+          tintColor: theme.colors.disabledText,
+        },
+        capabilityText: {
+          flex: 1,
+          minWidth: 0,
+        },
+        capabilityLabel: {
+          fontSize: theme.fontSizes?.sm || 12,
+          lineHeight: 16,
+          fontFamily: theme.fontFamilies?.bold,
+          color: theme.colors.text,
+        },
+        capabilityState: {
+          fontSize: theme.fontSizes?.xs || 10,
+          lineHeight: 15,
+          fontFamily: theme.fontFamilies?.bold,
+          color: theme.colors.success,
+          marginTop: 1,
+        },
+        capabilityStateDisabled: {
+          color: theme.colors.disabledText,
+        },
+        walletInfoRowUniform: {
+          flexBasis: '47%' as const,
+          flexGrow: 1,
+          minWidth: 138,
+          minHeight: 52,
+          paddingVertical: 0,
+          flexDirection: 'column' as const,
+          alignItems: 'stretch' as const,
+          justifyContent: 'flex-start' as const,
+          gap: 8,
         },
         tssBackendBadgeIcon: {
           width: 20,
@@ -260,15 +430,21 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
           alignItems: 'center' as const,
           justifyContent: 'flex-start' as const,
           gap: 8,
+          width: '100%',
           minWidth: 0,
-          height: 36,
-          minHeight: 36,
-          maxHeight: 36,
-          paddingHorizontal: 10,
+          height: 48,
+          minHeight: 48,
+          maxHeight: 48,
+          paddingHorizontal: 12,
           paddingVertical: 0,
-          borderRadius: 7,
+          borderRadius: 14,
           borderWidth: 1,
           borderColor: theme.colors.border,
+          shadowColor: theme.colors.shadowColor,
+          shadowOffset: {width: 0, height: 1},
+          shadowOpacity: 0.08,
+          shadowRadius: 2,
+          elevation: 1,
         },
         /** Neutral value chips — lifted surface on the info card */
         walletInfoPillSurface: {
@@ -476,8 +652,6 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
   const [isExtensionResponseQrVisible, setIsExtensionResponseQrVisible] =
     useState(false);
   const extensionBindHandledRef = useRef(false);
-  const [isWalletInfoExpanded, setIsWalletInfoExpanded] = useState(true);
-  const [isCapabilitiesExpanded, setIsCapabilitiesExpanded] = useState(false);
   const [isBoldExtensionExpanded, setIsBoldExtensionExpanded] = useState(false);
   const [isWatchWalletExpanded, setIsWatchWalletExpanded] = useState(false);
   const [devDebugEnabled, setDevDebugEnabled] = useState(false);
@@ -494,10 +668,6 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
   const [devKeyshareAuthPending, setDevKeyshareAuthPending] = useState(false);
 
   // Animation refs for collapsible sections
-  const walletInfoRotationAnim = useSharedValue(isWalletInfoExpanded ? 1 : 0);
-  const capabilitiesRotationAnim = useSharedValue(
-    isCapabilitiesExpanded ? 1 : 0,
-  );
   const boldExtensionRotationAnim = useSharedValue(
     isBoldExtensionExpanded ? 1 : 0,
   );
@@ -557,19 +727,6 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
   ]);
 
   // Sync animations with state
-  useEffect(() => {
-    walletInfoRotationAnim.value = withTiming(isWalletInfoExpanded ? 1 : 0, {
-      duration: 200,
-    });
-  }, [isWalletInfoExpanded, walletInfoRotationAnim]);
-
-  useEffect(() => {
-    capabilitiesRotationAnim.value = withTiming(
-      isCapabilitiesExpanded ? 1 : 0,
-      {duration: 200},
-    );
-  }, [isCapabilitiesExpanded, capabilitiesRotationAnim]);
-
   useEffect(() => {
     boldExtensionRotationAnim.value = withTiming(
       isBoldExtensionExpanded ? 1 : 0,
@@ -734,19 +891,6 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
     },
     [keyshareInfo],
   );
-  const handleCopyNpub = useCallback(() => {
-    if (!keyshareInfo?.npub) return;
-    Clipboard.setString(keyshareInfo.npub);
-    Toast.show({
-      type: 'success',
-      text1: 'Copied',
-      text2: 'Nostr public key copied to clipboard',
-    });
-  }, [keyshareInfo]);
-  const handleShowNpubQR = useCallback(() => {
-    setIsNpubQrVisible(true);
-  }, []);
-
   const handleWalletIdPress = useCallback(() => {
     Toast.show({
       type: 'info',
@@ -819,12 +963,14 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
 
   const handleNostrPress = useCallback(() => {
     if (!keyshareInfo) return;
+    if (keyshareInfo.supportsNostr && keyshareInfo.npub) {
+      setIsNpubQrVisible(true);
+      return;
+    }
     Toast.show({
       type: 'info',
       text1: 'Nostr Support',
-      text2: keyshareInfo.supportsNostr
-        ? 'Nostr is supported because your wallet was set up using Nostr'
-        : 'Nostr is only supported if the wallet setup was done using Nostr',
+      text2: 'Nostr is only supported if the wallet setup was done using Nostr',
       visibilityTime: 4000,
     });
   }, [keyshareInfo]);
@@ -918,35 +1064,11 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
     [keyshareInfo, network],
   );
 
-  const handleToggleWalletInfo = useCallback(() => {
-    const newValue = !isWalletInfoExpanded;
-    setIsWalletInfoExpanded(newValue);
-    // Close other sections if opening this one
-    if (newValue) {
-      setIsCapabilitiesExpanded(false);
-      setIsBoldExtensionExpanded(false);
-      setIsWatchWalletExpanded(false);
-    }
-  }, [isWalletInfoExpanded]);
-
-  const handleToggleCapabilities = useCallback(() => {
-    const newValue = !isCapabilitiesExpanded;
-    setIsCapabilitiesExpanded(newValue);
-    // Close other sections if opening this one
-    if (newValue) {
-      setIsWalletInfoExpanded(false);
-      setIsBoldExtensionExpanded(false);
-      setIsWatchWalletExpanded(false);
-    }
-  }, [isCapabilitiesExpanded]);
-
   const handleToggleBoldExtension = useCallback(() => {
     const newValue = !isBoldExtensionExpanded;
     setIsBoldExtensionExpanded(newValue);
-    // Close other sections if opening this one
+    // Close other collapsible sections if opening this one
     if (newValue) {
-      setIsWalletInfoExpanded(false);
-      setIsCapabilitiesExpanded(false);
       setIsWatchWalletExpanded(false);
     }
   }, [isBoldExtensionExpanded]);
@@ -954,33 +1076,13 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
   const handleToggleWatchWallet = useCallback(() => {
     const newValue = !isWatchWalletExpanded;
     setIsWatchWalletExpanded(newValue);
-    // Close other sections if opening this one
+    // Close other collapsible sections if opening this one
     if (newValue) {
-      setIsWalletInfoExpanded(false);
-      setIsCapabilitiesExpanded(false);
       setIsBoldExtensionExpanded(false);
     }
   }, [isWatchWalletExpanded]);
 
   // Animated styles for rotation
-  const walletInfoRotateStyle = useAnimatedStyle(() => {
-    const rotation = interpolate(walletInfoRotationAnim.value, [0, 1], [0, 90]);
-    return {
-      transform: [{rotate: `${rotation}deg`}],
-    };
-  });
-
-  const capabilitiesRotateStyle = useAnimatedStyle(() => {
-    const rotation = interpolate(
-      capabilitiesRotationAnim.value,
-      [0, 1],
-      [0, 90],
-    );
-    return {
-      transform: [{rotate: `${rotation}deg`}],
-    };
-  });
-
   const boldExtensionRotateStyle = useAnimatedStyle(() => {
     const rotation = interpolate(
       boldExtensionRotationAnim.value,
@@ -1004,26 +1106,10 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
   });
 
   // Animated values for content opacity
-  const walletInfoContentAnim = useSharedValue(isWalletInfoExpanded ? 1 : 0);
-  const capabilitiesContentAnim = useSharedValue(
-    isCapabilitiesExpanded ? 1 : 0,
-  );
   const boldExtensionContentAnim = useSharedValue(
     isBoldExtensionExpanded ? 1 : 0,
   );
   const watchWalletContentAnim = useSharedValue(isWatchWalletExpanded ? 1 : 0);
-  useEffect(() => {
-    walletInfoContentAnim.value = withTiming(isWalletInfoExpanded ? 1 : 0, {
-      duration: 200,
-    });
-  }, [isWalletInfoExpanded, walletInfoContentAnim]);
-
-  useEffect(() => {
-    capabilitiesContentAnim.value = withTiming(isCapabilitiesExpanded ? 1 : 0, {
-      duration: 200,
-    });
-  }, [isCapabilitiesExpanded, capabilitiesContentAnim]);
-
   useEffect(() => {
     boldExtensionContentAnim.value = withTiming(
       isBoldExtensionExpanded ? 1 : 0,
@@ -1059,85 +1145,61 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
         alwaysBounceVertical={false}>
         {keyshareInfo ? (
           <>
-            {/* Wallet Information Container */}
-            <View style={styles.keyshareInfoCard}>
+            {/* Wallet dashboard: identity, signing setup, and connections */}
+            <View style={screenStyles.walletDashboard}>
               <AppPressable
-                style={styles.collapsibleHeader}
-                onPress={handleToggleWalletInfo}
-                android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                <View style={styles.collapsibleHeaderContent}>
+                style={screenStyles.dashboardIdentityCard}
+                onPress={handleWalletIdPress}
+                android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                accessibilityRole="button"
+                accessibilityLabel={`Fingerprint ${(keyshareInfo.fingerprint || 'N/A').toUpperCase()}`}
+                accessibilityHint="Shows Wallet ID information">
+                <View
+                  style={[
+                    screenStyles.dashboardFingerprintBadge,
+                    fingerprintStarterBandStyle,
+                  ]}>
                   <Image
-                    source={require('../assets/info-icon.png')}
-                    style={styles.collapsibleHeaderIcon}
+                    source={FINGERPRINT_ICON}
+                    style={screenStyles.dashboardFingerprintIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.collapsibleHeaderTitle}>
-                    Wallet Information
+                </View>
+                <View style={screenStyles.dashboardIdentityText}>
+                  <Text
+                    style={screenStyles.dashboardIdentityValue}
+                    numberOfLines={1}
+                    ellipsizeMode="middle"
+                    adjustsFontSizeToFit={true}
+                    minimumFontScale={0.6}>
+                    {(keyshareInfo.fingerprint || 'N/A').toUpperCase()}
+                  </Text>
+                  <Text style={screenStyles.dashboardMeta}>
+                    Same Wallet ID on every keyshare
                   </Text>
                 </View>
-                <Animated.Text
-                  style={[
-                    styles.collapsibleChevron,
-                    walletInfoRotateStyle,
-                    {
-                      color: theme.colors.text,
-                    },
-                  ]}>
-                  ▶
-                </Animated.Text>
+                <Image
+                  source={require('../assets/info-icon.png')}
+                  style={screenStyles.dashboardInfoIcon}
+                  resizeMode="contain"
+                />
               </AppPressable>
-              {isWalletInfoExpanded && (
-                <DissolveFade
-                  shown={walletInfoContentAnim}
-                  coverColor={theme.colors.cardBackground}
-                  style={styles.collapsibleContent}>
-                  <View style={styles.walletInfoContent}>
+              <View
+                style={[
+                  styles.walletInfoContent,
+                  screenStyles.dashboardGrid,
+                ]}>
                     <View
                       style={[
                         styles.walletInfoRow,
                         screenStyles.walletInfoRowUniform,
                       ]}>
-                      <Text style={styles.keyshareDetailLabel}>
-                        Fingerprint
-                      </Text>
-                      <AppPressable
-                        onPress={handleWalletIdPress}
-                        android_ripple={{color: 'rgba(0,0,0,0.1)'}}
-                        style={[
-                          screenStyles.walletInfoPill,
-                          screenStyles.walletInfoPillSurface,
-                          screenStyles.walletInfoPillFingerprint,
-                        ]}>
-                        <View
-                          style={[
-                            screenStyles.walletInfoPillFingerprintStarter,
-                            fingerprintStarterBandStyle,
-                          ]}>
-                          <Image
-                            source={FINGERPRINT_ICON}
-                            style={screenStyles.walletInfoPillFingerprintIcon}
-                            resizeMode="contain"
-                          />
-                        </View>
-                        <Text
-                          style={screenStyles.walletInfoPillFingerprintText}
-                          numberOfLines={1}
-                          ellipsizeMode="middle"
-                          adjustsFontSizeToFit={true}
-                          minimumFontScale={0.5}>
-                          {(keyshareInfo.fingerprint || 'N/A').toUpperCase()}
-                        </Text>
-                      </AppPressable>
-                    </View>
-                    <View
-                      style={[
-                        styles.walletInfoRow,
-                        screenStyles.walletInfoRowUniform,
-                      ]}>
-                      <Text style={styles.keyshareDetailLabel}>Keyshares</Text>
                       <AppPressable
                         onPress={handleWalletTypePress}
                         android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Keyshares ${keyshareInfo.type === 'trio' ? 'Trio, 3 devices' : 'Duo, 2 devices'}`}
+                        accessibilityHint="Shows signing requirements"
                         style={[
                           screenStyles.walletInfoPill,
                           keyshareInfo.type === 'trio'
@@ -1169,12 +1231,12 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
                           styles.walletInfoRow,
                           screenStyles.walletInfoRowUniform,
                         ]}>
-                        <Text style={styles.keyshareDetailLabel}>
-                          Wallet type
-                        </Text>
                         <AppPressable
                           onPress={handleTssBackendPress}
                           android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Wallet type ${keyshareInfo.tssBackendLabel}`}
+                          accessibilityHint="Shows threshold signing information"
                           style={[
                             screenStyles.walletInfoPill,
                             keyshareInfo.tssBackend === 'dkls23'
@@ -1206,12 +1268,12 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
                         styles.walletInfoRow,
                         screenStyles.walletInfoRowUniform,
                       ]}>
-                      <Text style={styles.keyshareDetailLabel}>
-                        Keyshare ID
-                      </Text>
                       <AppPressable
                         onPress={handleKeyshareIdPress}
                         android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Keyshare ID ${keyshareInfo.label}`}
+                        accessibilityHint="Shows keyshare information"
                         style={[
                           screenStyles.walletInfoPill,
                           screenStyles.walletInfoPillSurface,
@@ -1252,12 +1314,12 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
                           styles.walletInfoRow,
                           screenStyles.walletInfoRowUniform,
                         ]}>
-                        <Text style={styles.keyshareDetailLabel}>
-                          Created At
-                        </Text>
                         <AppPressable
                           onPress={handleCreatedAtPress}
                           android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Created ${formatKeyshareCreatedAt(keyshareInfo.createdAt)}`}
+                          accessibilityHint="Shows the full wallet setup date"
                           style={[
                             screenStyles.walletInfoPill,
                             screenStyles.walletInfoPillSurface,
@@ -1279,133 +1341,73 @@ const KeyshareInfoContent: React.FC<KeyshareInfoContentProps> = ({
                         </AppPressable>
                       </View>
                     )}
-                  </View>
-                </DissolveFade>
-              )}
-            </View>
-            {/* Capabilities / connectivity summary */}
-            <View style={styles.keyshareInfoCard}>
-              <AppPressable
-                style={styles.collapsibleHeader}
-                onPress={handleToggleCapabilities}
-                android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                <View style={styles.collapsibleHeaderContent}>
-                  <Image
-                    source={require('../assets/capability-icon.png')}
-                    style={styles.collapsibleHeaderIcon}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.collapsibleHeaderTitle}>
-                    Capabilities
-                  </Text>
-                </View>
-                <Animated.Text
-                  style={[
-                    styles.collapsibleChevron,
-                    capabilitiesRotateStyle,
-                    {
-                      color: theme.colors.text,
-                    },
-                  ]}>
-                  ▶
-                </Animated.Text>
-              </AppPressable>
-              {isCapabilitiesExpanded && (
-                <DissolveFade
-                  shown={capabilitiesContentAnim}
-                  coverColor={theme.colors.cardBackground}
-                  style={styles.collapsibleContent}>
-                  <View style={styles.keyshareDetailRow}>
-                    <Text style={styles.keyshareDetailLabel}>
-                      LAN / Hotspot
-                    </Text>
-                    <AppPressable
-                      onPress={handleLanHotspotPress}
-                      android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                      <View
-                        style={[
-                          styles.keyshareStatusBadge,
-                          styles.keyshareStatusBadgeSuccess,
-                        ]}>
-                        <Text
-                          style={[
-                            styles.keyshareStatusBadgeText,
-                            styles.keyshareStatusBadgeTextSuccess,
-                          ]}>
-                          ✓ Supported
-                        </Text>
-                      </View>
-                    </AppPressable>
-                  </View>
-                  <View
-                    style={[
-                      styles.keyshareDetailRow,
-                      !(keyshareInfo.supportsNostr && keyshareInfo.npub) &&
-                        styles.keyshareDetailRowLast,
-                    ]}>
-                    <Text style={styles.keyshareDetailLabel}>Nostr</Text>
-                    <AppPressable
-                      onPress={handleNostrPress}
-                      android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                      <View
-                        style={[
-                          styles.keyshareStatusBadge,
-                          keyshareInfo.supportsNostr
-                            ? styles.keyshareStatusBadgeSuccess
-                            : styles.keyshareStatusBadgeDisabled,
-                        ]}>
-                        <Text
-                          style={[
-                            styles.keyshareStatusBadgeText,
-                            keyshareInfo.supportsNostr
-                              ? styles.keyshareStatusBadgeTextSuccess
-                              : styles.keyshareStatusBadgeTextDisabled,
-                          ]}>
-                          {keyshareInfo.supportsNostr
-                            ? '✓ Supported'
-                            : 'Not enabled'}
-                        </Text>
-                      </View>
-                    </AppPressable>
-                  </View>
-                  {keyshareInfo.supportsNostr && keyshareInfo.npub && (
+              </View>
+              <View style={screenStyles.capabilityGrid}>
+                  <AppPressable
+                    style={screenStyles.capabilityCard}
+                    onPress={handleLanHotspotPress}
+                    android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                    accessibilityRole="button"
+                    accessibilityLabel="LAN / Hotspot, Supported"
+                    accessibilityHint="Shows local network support information">
+                    <View style={screenStyles.capabilityIconWell}>
+                      <Image
+                        source={require('../assets/wifi-icon.png')}
+                        style={screenStyles.capabilityIcon}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <View style={screenStyles.capabilityText}>
+                      <Text style={screenStyles.capabilityLabel}>
+                        LAN / Hotspot
+                      </Text>
+                      <Text style={screenStyles.capabilityState}>
+                        ✓ Supported
+                      </Text>
+                    </View>
+                  </AppPressable>
+                  <AppPressable
+                    style={screenStyles.capabilityCard}
+                    onPress={handleNostrPress}
+                    android_ripple={{color: 'rgba(0,0,0,0.1)'}}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Nostr, ${keyshareInfo.supportsNostr ? 'Supported' : 'Not enabled'}`}
+                    accessibilityHint={
+                      keyshareInfo.supportsNostr && keyshareInfo.npub
+                        ? 'Shows Nostr public key'
+                        : 'Shows Nostr support information'
+                    }>
                     <View
                       style={[
-                        styles.keyshareKeyItem,
-                        styles.keyshareKeyItemLast,
+                        screenStyles.capabilityIconWell,
+                        !keyshareInfo.supportsNostr &&
+                          screenStyles.capabilityIconWellDisabled,
                       ]}>
-                      <Text style={styles.keyshareKeyLabel}>NPub</Text>
-                      <View style={styles.keyshareKeyContainer}>
-                        <AppPressable
-                          onPress={handleCopyNpub}
-                          android_ripple={{color: 'rgba(0,0,0,0.1)'}}
-                          style={styles.keyshareKeyContainerBadge}>
-                          <Image
-                            source={require('../assets/copy-icon.png')}
-                            style={styles.keyshareBadgeCopyIcon}
-                          />
-                          <Text
-                            style={styles.keyshareKeyTextClickable}
-                            numberOfLines={1}
-                            ellipsizeMode="middle">
-                            {formatLongString(keyshareInfo.npub)}
-                          </Text>
-                        </AppPressable>
-                        <View style={styles.keyshareButtonsRow}>
-                          <AppPressable
-                            onPress={handleShowNpubQR}
-                            style={styles.keyshareCopyButton}>
-                            <Image
-                              source={require('../assets/qr-icon.png')}
-                              style={styles.keyshareCopyIcon}
-                            />
-                          </AppPressable>
-                        </View>
-                      </View>
+                      <Image
+                        source={require('../assets/nostr-icon.png')}
+                        style={[
+                          screenStyles.capabilityIcon,
+                          !keyshareInfo.supportsNostr &&
+                            screenStyles.capabilityIconDisabled,
+                        ]}
+                        resizeMode="contain"
+                      />
                     </View>
-                  )}
-                </DissolveFade>
-              )}
+                    <View style={screenStyles.capabilityText}>
+                      <Text style={screenStyles.capabilityLabel}>Nostr</Text>
+                      <Text
+                        style={[
+                          screenStyles.capabilityState,
+                          !keyshareInfo.supportsNostr &&
+                            screenStyles.capabilityStateDisabled,
+                        ]}>
+                        {keyshareInfo.supportsNostr
+                          ? '✓ Supported'
+                          : 'Not enabled'}
+                      </Text>
+                    </View>
+                  </AppPressable>
+              </View>
             </View>
             {/* Bold Extension Section */}
             <View style={styles.watchWalletHeader}>

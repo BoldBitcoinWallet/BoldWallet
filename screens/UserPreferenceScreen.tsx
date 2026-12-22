@@ -54,7 +54,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
   const route = useRoute();
   const pendingRestore = (route.params as any)?.pendingRestore === true;
 
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const {
     setActiveApiProvider,
     activeApiProvider,
@@ -315,7 +315,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       height: 20,
       marginRight: 10,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -338,7 +338,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       borderRadius: 999,
       borderWidth: 1,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -346,7 +346,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       fontSize: theme.fontSizes?.xs || 12,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -357,7 +357,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       marginBottom: 12,
       borderWidth: 1,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -385,7 +385,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       paddingHorizontal: 14,
       paddingVertical: 10,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -393,7 +393,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       fontSize: theme.fontSizes?.sm || 13,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.background,
     },
@@ -434,7 +434,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       fontSize: theme.fontSizes?.sm || 13,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -468,7 +468,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       fontSize: theme.fontSizes?.sm || 13,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -496,7 +496,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
     },
     proceedButton: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderRadius: 12,
@@ -516,7 +516,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
       fontSize: theme.fontSizes?.lg || 16,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.background,
     },
@@ -546,7 +546,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
           <View style={styles.header}>
             <Image
               source={
-                theme.colors.background === '#ffffff'
+                (isLight ?? theme.colors.background === '#ffffff')
                   ? require('../assets/bold-icon.png')
                   : require('../assets/bold-icon-inverted.png')
               }
@@ -726,7 +726,7 @@ const UserPreferenceScreen: React.FC<{navigation: any}> = ({navigation}) => {
                 styles.proceedButtonIcon,
                 {
                   tintColor:
-                    theme.colors.background === '#ffffff'
+                    (isLight ?? theme.colors.background === '#ffffff')
                       ? theme.colors.white
                       : theme.colors.background,
                 },

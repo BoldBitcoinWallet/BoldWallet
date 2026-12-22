@@ -367,6 +367,24 @@ const ReceiveModal: React.FC<{
       fontFamily: theme.fontFamilies?.bold,
       marginLeft: 8,
     },
+    // Share sits on secondary: bright teal in dark needs dark ink.
+    shareButtonText: {
+      color:
+        theme.colors.background === '#ffffff'
+          ? theme.colors.textOnPrimary
+          : '#082422',
+      fontSize: theme.fontSizes?.lg || 16,
+      fontFamily: theme.fontFamilies?.bold,
+      marginLeft: 8,
+    },
+    shareButtonIcon: {
+      width: 20,
+      height: 20,
+      tintColor:
+        theme.colors.background === '#ffffff'
+          ? theme.colors.textOnPrimary
+          : '#082422',
+    },
     buttonIcon: {
       width: 20,
       height: 20,
@@ -505,12 +523,10 @@ const ReceiveModal: React.FC<{
                     android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
                     <Image
                       source={require('../assets/share-icon.png')}
-                      style={styles.buttonIcon}
+                      style={styles.shareButtonIcon}
                       resizeMode="contain"
                     />
-                    <AppText style={styles.actionButtonText} tone="onPrimary">
-                      Share
-                    </AppText>
+                    <AppText style={styles.shareButtonText}>Share</AppText>
                   </AppPressable>
                 </View>
               </View>

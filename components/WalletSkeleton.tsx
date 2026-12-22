@@ -9,8 +9,8 @@ interface ShimmerEffectProps {
   translateX: Animated.AnimatedInterpolation<string | number>;
 }
 const ShimmerEffect: React.FC<ShimmerEffectProps> = ({style, translateX}) => {
-  const {theme} = useTheme();
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const {theme, isLight} = useTheme();
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const shimmerColor = isDarkMode
     ? theme.colors.disabled + '60'
     : '#e9ecef';

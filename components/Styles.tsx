@@ -145,6 +145,8 @@ export interface Styles {
   actions: ViewStyle;
   sendButton: ViewStyle;
   sendButtonText: TextStyle;
+  sendButtonIcon: ImageStyle;
+  receiveButtonIcon: ImageStyle;
   sendButtonDisabled: ViewStyle;
   addressTypeModalButton: ViewStyle;
   addressTypeButtonText: TextStyle;
@@ -871,12 +873,28 @@ export const createStyles = (theme: Theme): Styles => ({
   receiveButtonText: {
     fontSize: theme.fontSizes?.lg || 16,
     fontFamily: theme.fontFamilies?.bold,
-    color: theme.colors.white,
+    // Dark secondary is bright teal: dark ink reads on it, white does not.
+    color:
+      theme.colors.background === '#ffffff' ? theme.colors.white : '#082422',
   },
   sendButtonText: {
     fontSize: theme.fontSizes?.lg || 16,
     fontFamily: theme.fontFamilies?.bold,
-    color: theme.colors.white,
+    // Dark send sits on bitcoinOrange: warm dark ink, not white (2.3:1).
+    color:
+      theme.colors.background === '#ffffff' ? theme.colors.white : '#211203',
+  },
+  sendButtonIcon: {
+    width: 18,
+    height: 18,
+    tintColor:
+      theme.colors.background === '#ffffff' ? theme.colors.white : '#211203',
+  },
+  receiveButtonIcon: {
+    width: 18,
+    height: 18,
+    tintColor:
+      theme.colors.background === '#ffffff' ? theme.colors.white : '#082422',
   },
   actionButtonText: {
     fontSize: theme.fontSizes?.base || 14,

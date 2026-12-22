@@ -76,14 +76,14 @@ export const lightTheme: Theme = {
     primary: '#1A2B3C',
     subPrimary: '#033e3e',
     secondary: '#344960',
-    danger: '#e74c3c',
-    accent: '#f1c40f',
+    danger: '#B43237', // Calm negative, 6.08:1 on white
+    accent: '#006B60', // Calm teal (extension parity), 6.42:1 on white
     background: '#ffffff',
     text: '#2c3e50',
-    textSecondary: '#6b7280',
+    textSecondary: '#586778', // Extension muted, 5.79:1 on white
     cardBackground: '#f8f9fa',
     disabled: '#cbd5e1',
-    border: '#94a3b8',
+    border: '#DCE3EA', // Extension line
     textOnPrimary: '#ffffff',
     sent: '#C62828', // 5.62:1 on white (WCAG AA for amount text)
     received: '#15803D', // 5.02:1 on white (WCAG AA for amount text)
@@ -102,12 +102,12 @@ export const lightTheme: Theme = {
     warningBg: '#FFF3CD', // Light yellow background for warning containers
     warningBorder: '#FFC107', // Amber border for warning containers
     warningText: '#856404', // Dark amber text for warning containers
-    success: '#34C759',
+    success: '#067455', // Extension positive, 5.77:1 on white
     successLight: '#66BB6A',
     skeletonGray: '#e9ecef',
     // Switch component colors - using palette colors
     switchTrackFalse: '#cbd5e1', // Use disabled color from palette
-    switchTrackTrue: '#34C759', // Use success color from palette
+    switchTrackTrue: '#067455', // Use success color from palette
     switchThumb: '#fff', // Use white from palette
     switchIosBackground: '#cbd5e1', // Use disabled color for iOS
     // Overlay colors for glassmorphism effects
@@ -165,14 +165,14 @@ export const darkTheme: Theme = {
     primary: '#3A3A3A', // Warm dark gray
     subPrimary: '#4A4A4A', // Slightly lighter warm gray
     secondary: '#00D2B8', // Teal/green
-    danger: '#FF6B6B', // Softer red
-    accent: '#E6C435', // Darker yellow/gold for better contrast
+    danger: '#FF8589', // Extension negative, 8.0:1 on #121212
+    accent: '#51E2CB', // Calm teal (extension parity), 11.68:1 on #121212
     background: '#121212', // Material dark background
     text: '#FFFFFF', // White text for better contrast
-    textSecondary: '#B0B0B0', // Muted light text
+    textSecondary: '#B0B6BC', // Extension muted, 9.16:1 on #121212
     cardBackground: '#1E1E1E', // Dark card
     disabled: '#424242', // Dark disabled
-    border: '#333333', // Dark border
+    border: '#343638', // Extension line
     textOnPrimary: '#FFFFFF', // White on primary
     sent: '#FF6B6B', // Soft red for sent
     received: '#66BB6A', // Softer green
@@ -255,15 +255,15 @@ export const themes = {
     colors: {
       primary: '#1A2B3C',
       secondary: '#00D2B8',
-      accent: '#F5A623',
+      accent: '#006B60',
       background: '#FFFFFF',
       text: '#1E293B',
-      textSecondary: '#64748B',
+      textSecondary: '#586778',
       cardBackground: '#F5F7FA',
       subPrimary: '#033e3e',
-      danger: '#e74c3c',
+      danger: '#B43237',
       disabled: '#cbd5e1',
-      border: '#94a3b8',
+      border: '#DCE3EA',
       textOnPrimary: '#ffffff',
       sent: '#C62828',
       received: '#15803D',

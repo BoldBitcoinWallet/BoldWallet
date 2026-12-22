@@ -665,6 +665,19 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
       fontSize: theme.fontSizes?.md || 15,
       fontFamily: theme.fontFamilies?.bold,
     },
+    // Orange fills both themes: warm dark ink (white is only 2.3:1).
+    sendButtonText: {
+      color: '#211203',
+      fontSize: theme.fontSizes?.md || 15,
+      fontFamily: theme.fontFamilies?.bold,
+    },
+    // Dark secondary is bright teal: dark ink there, white on light slate.
+    cancelButtonText: {
+      color:
+        theme.colors.background === '#ffffff' ? '#fff' : '#082422',
+      fontSize: theme.fontSizes?.md || 15,
+      fontFamily: theme.fontFamilies?.bold,
+    },
     disabledButton: {
       opacity: 0.5,
     },
@@ -1647,6 +1660,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
     },
     [
       applyPipeQrToForm,
+      btcToFiatRate,
       onExtensionSendHandoff,
       stopSendQrScanner,
       validateAddressForCurrentNetwork,
@@ -2114,9 +2128,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                         !estimatedFee,
                     }}
                     android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                    <AppText style={styles.buttonText} tone="onPrimary">
-                      Send
-                    </AppText>
+                    <AppText style={styles.sendButtonText}>Send</AppText>
                   </AppPressable>
                   <AppPressable
                     style={styles.cancelButton}
@@ -2126,7 +2138,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                     accessibilityRole="button"
                     accessibilityLabel="Cancel"
                     android_ripple={{color: 'rgba(0,0,0,0.1)'}}>
-                    <AppText style={styles.buttonText}>Cancel</AppText>
+                    <AppText style={styles.cancelButtonText}>Cancel</AppText>
                   </AppPressable>
                 </View>
                 <QRScanner
@@ -2164,7 +2176,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                       onPress={() => setClipboardAddress(null)}
                       accessibilityRole="button"
                       accessibilityLabel="Cancel paste">
-                      <AppText style={styles.buttonText}>Cancel</AppText>
+                      <AppText style={styles.cancelButtonText}>Cancel</AppText>
                     </AppPressable>
                     <AppPressable
                       style={styles.sendButton}
@@ -2174,9 +2186,7 @@ const SendBitcoinModal: React.FC<SendBitcoinModalProps> = ({
                       }}
                       accessibilityRole="button"
                       accessibilityLabel="Use pasted address">
-                      <AppText style={styles.buttonText} tone="onPrimary">
-                        Use it
-                      </AppText>
+                      <AppText style={styles.sendButtonText}>Use it</AppText>
                     </AppPressable>
                   </View>
                 </View>

@@ -18,6 +18,7 @@ import Animated, {
   withRepeat,
   withSequence,
   useAnimatedStyle,
+  useReducedMotion,
 } from 'react-native-reanimated';
 import QRScanner from '../components/QRScanner';
 import {elapsedScanSecondsSince, withElapsedScanLabel} from '../utils/scanElapsed';
@@ -309,6 +310,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
   const [isBalanceLoading, setIsBalanceLoading] = useState(false);
   const balanceUpdateAnimation = useSharedValue(1);
   const shimmerOpacity = useSharedValue(1.0);
+  const reduceMotion = useReducedMotion();
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const previousBalanceRef = useRef<string>('0.00000000');
   // Helper function for showing error toasts
@@ -1159,8 +1161,8 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
       onGoOnline: action,
     });
   }, []);
-  const {theme} = useTheme();
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const {theme, isLight} = useTheme();
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const styles = {
     ...createStyles(theme),
     sendButtonDisabled: {
@@ -1998,11 +2000,13 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
         changeAddress: decoded.changeAddress || null,
       });
       setScannedFromQR(true);
-      void (async () => {
+      (async () => {
         const hasNostrSupport = await resolveNostrTransportSupport();
         setIsNostrTransportSupported(hasNostrSupport);
         setIsTransportModalVisible(true);
-      })();
+      })().catch(e => {
+        dbg('Failed to resolve Nostr transport support:', e);
+      });
       return 'done';
     },
     [network, resolveNostrTransportSupport],
@@ -2130,7 +2134,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
       }
       return 'continue';
     },
-    [finalizeExtensionSendHandoff, network, resolveNostrTransportSupport],
+    [finalizeExtensionSendHandoff, network],
   );
 
   const setupSendScanListener = useCallback(() => {
@@ -2262,14 +2266,17 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     opacity: DISSOLVE_FADE ? 1 : balanceUpdateAnimation.value,
   }));
 
-  // Pulse the balance text opacity while loading so the value stays readable
-  // but the user can see a refresh is in progress.
+  // Breathe the cached balance while syncing so the value stays readable
+  // but the user can see a refresh is in progress. Calm 1.6s cycle to
+  // match the extension; reduced motion holds a steady dim instead.
   useEffect(() => {
-    if (isBalanceLoading) {
+    if (isBalanceLoading && reduceMotion) {
+      shimmerOpacity.value = withTiming(0.7, {duration: 200});
+    } else if (isBalanceLoading) {
       shimmerOpacity.value = withRepeat(
         withSequence(
-          withTiming(1.0, {duration: 600}),
-          withTiming(0.45, {duration: 600}),
+          withTiming(1.0, {duration: 800}),
+          withTiming(0.45, {duration: 800}),
         ),
         -1,
         false,
@@ -2277,7 +2284,7 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
     } else {
       shimmerOpacity.value = withTiming(1.0, {duration: 200});
     }
-  }, [isBalanceLoading, shimmerOpacity]);
+  }, [isBalanceLoading, reduceMotion, shimmerOpacity]);
 
   const shimmerAnimStyle = useAnimatedStyle(() => ({
     opacity: DISSOLVE_FADE ? 1 : shimmerOpacity.value,
@@ -2690,12 +2697,15 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
               accessibilityRole="button"
               accessibilityState={{disabled: isCheckingBalanceForSend}}>
               {isCheckingBalanceForSend ? (
-                <ActivityIndicator size="small" color={theme.colors.white} />
+                <ActivityIndicator
+                  size="small"
+                  color={isDarkMode ? '#211203' : theme.colors.white}
+                />
               ) : (
                 <>
                   <Image
                     source={require('../assets/send-icon.png')}
-                    style={styles.actionButtonIcon}
+                    style={styles.sendButtonIcon}
                     resizeMode="contain"
                     accessibilityLabel="Send icon"
                   />
@@ -2808,12 +2818,15 @@ const WalletHome: React.FC<{navigation: any}> = ({navigation}) => {
               accessibilityHint="Double tap to view your Bitcoin address and QR code"
               accessibilityRole="button">
               {isReceiveBusy ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator
+                  size="small"
+                  color={isDarkMode ? '#082422' : '#FFFFFF'}
+                />
               ) : (
                 <>
                   <Image
                     source={require('../assets/receive-icon.png')}
-                    style={styles.actionButtonIcon}
+                    style={styles.receiveButtonIcon}
                     resizeMode="contain"
                     accessibilityLabel="Receive icon"
                   />

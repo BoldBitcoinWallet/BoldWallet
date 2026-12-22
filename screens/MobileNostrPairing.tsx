@@ -468,7 +468,7 @@ const MobileNostrPairing = ({navigation}: any) => {
   const [isTrio] = useState<boolean>(setupMode === 'trio');
   /** 2-of-3 wallet: pick which peer to sign with; still a duo signing session. */
   const [threeKeyshareWallet, setThreeKeyshareWallet] = useState(false);
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const {
     activeNetwork,
     showMempoolPlayground,
@@ -3071,12 +3071,12 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     cardSelected: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderWidth: 2,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '10'
           : theme.colors.bitcoinOrange + '20',
     },
@@ -3100,11 +3100,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     peerCheckboxChecked: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3123,17 +3123,17 @@ const MobileNostrPairing = ({navigation}: any) => {
       fontFamily: theme.fontFamilies?.regular,
       color: theme.colors.text,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.shadowColor + '05' // ~2% opacity
           : theme.colors.cardBackground,
     },
     inputFocused: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.shadowColor + '08' // ~3% opacity
           : theme.colors.cardBackground,
     },
@@ -3157,7 +3157,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 48,
       borderRadius: 12,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '20'
           : theme.colors.bitcoinOrange + '20',
       alignItems: 'center',
@@ -3185,14 +3185,14 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     hintBox: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '10'
           : theme.colors.bitcoinOrange + '20',
       borderRadius: 8,
       padding: 6,
       borderLeftWidth: 3,
       borderLeftColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3215,12 +3215,12 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     sendModeDeviceItemSelected: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderWidth: 1.5,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '08'
           : theme.colors.bitcoinOrange + '20',
     },
@@ -3228,7 +3228,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 20,
       height: 20,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       marginRight: 10,
@@ -3254,7 +3254,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       fontSize: theme.fontSizes?.xs || 11,
       fontFamily: theme.fontFamilies?.medium,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       marginTop: 2,
@@ -3272,11 +3272,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     sendModeCheckboxChecked: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3309,7 +3309,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 18,
       height: 18,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3317,7 +3317,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 24,
       height: 24,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3359,7 +3359,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     button: {
       flex: 1,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderRadius: 12,
@@ -3376,7 +3376,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     buttonText: {
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.text,
       fontSize: theme.fontSizes?.lg || 16,
@@ -3393,7 +3393,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 8,
       borderRadius: 4,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       marginRight: 8,
@@ -3433,7 +3433,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 50,
       borderRadius: 25,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '20'
           : theme.colors.bitcoinOrange + '20',
       alignItems: 'center',
@@ -3443,7 +3443,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 24,
       height: 24,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3471,7 +3471,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 20,
       height: 20,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3502,7 +3502,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 250,
       borderWidth: 2,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderRadius: 12,
@@ -3511,7 +3511,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       position: 'absolute',
       bottom: 40,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       paddingHorizontal: 24,
@@ -3520,7 +3520,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     closeScannerButtonText: {
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.text,
       fontSize: theme.fontSizes?.lg || 16,
@@ -3534,7 +3534,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       marginTop: 12,
       padding: 12,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.shadowColor + '05' // ~2% opacity
           : theme.colors.cardBackground,
       borderRadius: 8,
@@ -3622,7 +3622,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 36,
       borderRadius: 18,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '20'
           : theme.colors.bitcoinOrange + '20',
       alignItems: 'center',
@@ -3633,7 +3633,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 20,
       height: 20,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3677,11 +3677,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     stepCircleCompleted: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3734,7 +3734,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor:
-        (theme.colors.background === '#ffffff'
+        ((isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange) + '22',
     },
@@ -3742,7 +3742,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 15,
       height: 15,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3762,7 +3762,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       lineHeight: 20,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       marginTop: -1,
@@ -3790,7 +3790,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       paddingHorizontal: 16,
@@ -3818,11 +3818,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     readyCard: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '10'
           : theme.colors.bitcoinOrange + '20',
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderWidth: 2,
@@ -3851,11 +3851,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     inputSuccess: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '10'
           : theme.colors.bitcoinOrange + '20',
     },
@@ -3905,11 +3905,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     checkboxChecked: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -3938,7 +3938,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       elevation: 8,
       borderWidth: 1,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.blackOverlay10 // Light mode: subtle dark border
           : theme.colors.whiteOverlay20, // Dark mode: subtle light border
     },
@@ -3951,7 +3951,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 64,
       borderRadius: 32,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '20'
           : theme.colors.bitcoinOrange + '20',
       alignItems: 'center',
@@ -3961,7 +3961,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 32,
       height: 32,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -4009,7 +4009,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 8,
       borderRadius: 4,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       marginRight: 8,
@@ -4040,7 +4040,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     backupButton: {
       marginTop: 12,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.subPrimary
           : theme.colors.secondary,
       width: '100%',
@@ -4111,11 +4111,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     enhancedBackupCheckboxChecked: {
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '14'
           : theme.colors.bitcoinOrange + '24',
     },
@@ -4145,7 +4145,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       borderRadius: 6,
       borderWidth: 2,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       justifyContent: 'center',
@@ -4155,11 +4155,11 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     enhancedCheckboxChecked: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -4180,7 +4180,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     enhancedCheckboxContainerChecked: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary + '10'
           : theme.colors.bitcoinOrange + '20',
     },
@@ -4248,7 +4248,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 24,
       height: 24,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -4319,14 +4319,14 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     participantDevicesInfo: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.primary + '10',
       padding: 12,
       borderRadius: 12,
       borderWidth: 1,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.border
           : theme.colors.border + '30',
     },
@@ -4357,7 +4357,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 18,
       height: 18,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       marginRight: 10,
@@ -4407,7 +4407,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     proceedButtonOn: {
       marginTop: 16,
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderRadius: 12,
@@ -4437,7 +4437,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     pairButtonText: {
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.text,
       fontSize: theme.fontSizes?.lg || 16,
@@ -4453,7 +4453,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       width: 20,
       height: 20,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.white
           : theme.colors.text,
     },
@@ -4470,7 +4470,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       elevation: 10,
       borderWidth: 1,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.blackOverlay10
           : theme.colors.whiteOverlay20,
     },
@@ -4484,7 +4484,7 @@ const MobileNostrPairing = ({navigation}: any) => {
       height: 32,
       marginRight: 12,
       tintColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -4579,7 +4579,7 @@ const MobileNostrPairing = ({navigation}: any) => {
     },
     confirmButton: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -4808,7 +4808,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                                 height: 20,
                                 marginRight: 8,
                                 tintColor:
-                                  theme.colors.background === '#ffffff'
+                                  (isLight ?? theme.colors.background === '#ffffff')
                                     ? theme.colors.primary
                                     : theme.colors.bitcoinOrange,
                               }}
@@ -5382,7 +5382,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                               style={{
                                 padding: 8,
                                 backgroundColor:
-                                  theme.colors.background === '#ffffff'
+                                  (isLight ?? theme.colors.background === '#ffffff')
                                     ? theme.colors.primary + '10'
                                     : theme.colors.bitcoinOrange + '20',
                                 borderRadius: 8,
@@ -5403,7 +5403,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                               style={{
                                 padding: 8,
                                 backgroundColor:
-                                  theme.colors.background === '#ffffff'
+                                  (isLight ?? theme.colors.background === '#ffffff')
                                     ? theme.colors.primary + '10'
                                     : theme.colors.bitcoinOrange + '20',
                                 borderRadius: 8,
@@ -5751,7 +5751,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                                 style={styles.preparingProgressBar}
                                 progressAnimation={progressAnimation}
                                 backgroundColor={
-                                  theme.colors.background === '#ffffff'
+                                  (isLight ?? theme.colors.background === '#ffffff')
                                     ? theme.colors.primary
                                     : theme.colors.bitcoinOrange
                                 }
@@ -5868,7 +5868,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                                   height: 18,
                                   marginRight: 8,
                                   tintColor:
-                                    theme.colors.background === '#ffffff'
+                                    (isLight ?? theme.colors.background === '#ffffff')
                                       ? theme.colors.primary
                                       : theme.colors.bitcoinOrange,
                                 }}
@@ -5896,7 +5896,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                                   height: 18,
                                   marginRight: 8,
                                   tintColor:
-                                    theme.colors.background === '#ffffff'
+                                    (isLight ?? theme.colors.background === '#ffffff')
                                       ? theme.colors.primary
                                       : theme.colors.bitcoinOrange,
                                 }}
@@ -5924,7 +5924,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                                   height: 18,
                                   marginRight: 8,
                                   tintColor:
-                                    theme.colors.background === '#ffffff'
+                                    (isLight ?? theme.colors.background === '#ffffff')
                                       ? theme.colors.primary
                                       : theme.colors.bitcoinOrange,
                                 }}
@@ -5952,7 +5952,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                                   height: 18,
                                   marginRight: 8,
                                   tintColor:
-                                    theme.colors.background === '#ffffff'
+                                    (isLight ?? theme.colors.background === '#ffffff')
                                       ? theme.colors.primary
                                       : theme.colors.bitcoinOrange,
                                 }}
@@ -6480,7 +6480,7 @@ const MobileNostrPairing = ({navigation}: any) => {
               <AppPressable
                 style={{
                   backgroundColor:
-                    theme.colors.background === '#ffffff'
+                    (isLight ?? theme.colors.background === '#ffffff')
                       ? theme.colors.primary
                       : theme.colors.bitcoinOrange,
                   borderRadius: 12,
@@ -6501,7 +6501,7 @@ const MobileNostrPairing = ({navigation}: any) => {
                 <Text
                   style={{
                     color:
-                      theme.colors.background === '#ffffff'
+                      (isLight ?? theme.colors.background === '#ffffff')
                         ? theme.colors.white
                         : theme.colors.text,
                     fontFamily: theme.fontFamilies?.bold,

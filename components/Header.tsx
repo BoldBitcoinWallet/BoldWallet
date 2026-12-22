@@ -41,7 +41,7 @@ export const HeaderNetworkProvider: React.FC<HeaderNetworkProviderProps> = ({
   onPress,
   onSettingsPress,
 }) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const styles = createStyles(theme);
   const [providersRev, setProvidersRev] = useState(0);
   useEffect(
@@ -70,7 +70,7 @@ export const HeaderNetworkProvider: React.FC<HeaderNetworkProviderProps> = ({
   }
   const showLeftContent = hasProvider || hasNetwork;
   const isMainnet = networkLabel === 'MAINNET';
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   // Theme-aware: match HeaderPriceButton container (cardBackground / blackOverlay06 + border)
   const containerBg = isDarkMode
     ? theme.colors.cardBackground
@@ -279,7 +279,7 @@ export const HeaderProvider: React.FC<HeaderProviderProps> = ({
   network,
   connectionStatus = false,
 }) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const online = useWalletOnline();
   const pillRef = useRef<View>(null);
   const [cardOpen, setCardOpen] = useState(false);
@@ -316,7 +316,7 @@ export const HeaderProvider: React.FC<HeaderProviderProps> = ({
   if (!hasProvider) {
     return null;
   }
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const containerBg = isDarkMode
     ? theme.colors.cardBackground
     : theme.colors.blackOverlay06;
@@ -419,6 +419,7 @@ export const HeaderProvider: React.FC<HeaderProviderProps> = ({
     <View style={wrapperStyle} ref={pillRef} collapsable={false}>
       <AppPressable
         style={containerStyle}
+        hitSlop={{top: 6, bottom: 6}}
         onPress={openCard}
         accessibilityRole="button"
         accessibilityLabel={
@@ -456,7 +457,7 @@ export const HeaderProvider: React.FC<HeaderProviderProps> = ({
               }
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.3}
+              minimumFontScale={0.7}
               ellipsizeMode="tail">
               {connectionStatus ? statusText : providerLabel}
             </Text>
@@ -482,7 +483,7 @@ export const HeaderNetwork: React.FC<HeaderNetworkProps> = ({
   network,
   onPress,
 }) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const networkLabel = network
     ? network === 'mainnet'
       ? 'MAINNET'
@@ -492,7 +493,7 @@ export const HeaderNetwork: React.FC<HeaderNetworkProps> = ({
     return null;
   }
   const isMainnet = networkLabel === 'MAINNET';
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const containerBorderColor = isDarkMode
     ? theme.colors.border + '80'
     : theme.colors.blackOverlay10;
@@ -554,6 +555,7 @@ export const HeaderNetwork: React.FC<HeaderNetworkProps> = ({
           onPress={() => {
             onPress();
           }}
+          hitSlop={{top: 6, bottom: 6}}
           android_ripple={{color: 'rgba(0,0,0,0.1)'}}
           accessible={true}
           accessibilityRole="button"
@@ -576,8 +578,8 @@ export const HeaderPriceButton: React.FC<HeaderPriceButtonProps> = ({
   selectedCurrency,
   onCurrencyPress,
 }) => {
-  const {theme} = useTheme();
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const {theme, isLight} = useTheme();
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const priceButtonStyle: any = {
     flexDirection: 'row',
     alignItems: 'center',
@@ -625,6 +627,7 @@ export const HeaderPriceButton: React.FC<HeaderPriceButtonProps> = ({
     <RNView style={containerStyle}>
       <AppPressable
         style={priceButtonStyle}
+        hitSlop={{top: 6, bottom: 6}}
         onPress={() => {
           onCurrencyPress();
         }}
@@ -739,7 +742,7 @@ export const HeaderRightButton: React.FC<HeaderRightButtonProps> = ({
   );
 };
 export const HeaderTitle: React.FC<{title?: string}> = () => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const styles = createStyles(theme);
   const route = useRoute();
   // Map route names to display titles
@@ -760,7 +763,7 @@ export const HeaderTitle: React.FC<{title?: string}> = () => {
   const displayTitle = getTitle();
   const isEmpty = !displayTitle || displayTitle.trim().length === 0;
   // Use inverted icon in dark mode
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const iconSource = isDarkMode
     ? require('../assets/icon-inverted.png') // Use inverted icon in dark mode
     : require('../assets/icon.png'); // Original icon in light mode
@@ -790,7 +793,7 @@ export const CustomHeader: React.FC<
   NativeStackHeaderProps & {height?: number}
 > = ({options, route, navigation, height = 60}) => {
   const insets = useSafeAreaInsets();
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   // Use headerLeft and headerRight from options if provided
   // If headerLeft is not provided and can go back, show default back button
   const canGoBack = navigation.canGoBack();
@@ -844,7 +847,7 @@ export const CustomHeader: React.FC<
     headerTitle &&
     headerTitle !== '' &&
     (typeof headerTitle !== 'string' || headerTitle.trim().length > 0);
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const headerBgColor =
     options.headerStyle &&
     typeof options.headerStyle === 'object' &&
