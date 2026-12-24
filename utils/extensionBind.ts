@@ -78,6 +78,130 @@ export type ParseExtensionResponseResult = {
   valid: boolean;
 };
 
+export type ExtensionBindDescriptors = {
+  legacy?: string;
+  segwitNative?: string;
+  segwitCompatible?: string;
+};
+
+export type ExtensionBindQrPayload = {
+  t: 'boldbind';
+  v: 2;
+  r: string;
+  /** Descriptors for the phone's current network. Older extensions read only this. */
+  d: ExtensionBindDescriptors;
+  /** Descriptors for the other network, so one bind covers Mainnet and Testnet4. */
+  dn?: ExtensionBindDescriptors;
+};
+
+export function otherExtensionBindNetwork(network: string | undefined): string {
+  const name = String(network || 'mainnet').trim().toLowerCase();
+  if (name === 'testnet' || name === 'testnet3' || name === 'testnet4') {
+    return 'mainnet';
+  }
+  return 'testnet4';
+}
+
+export function sameExtensionBindNetwork(
+  left: string | undefined,
+  right: string | undefined,
+): boolean {
+  return otherExtensionBindNetwork(left) === otherExtensionBindNetwork(right);
+}
+
+function copyDescriptors(
+  descriptors: ExtensionBindDescriptors | undefined,
+): ExtensionBindDescriptors {
+  return {
+    legacy: descriptors?.legacy || undefined,
+    segwitNative: descriptors?.segwitNative || undefined,
+    segwitCompatible: descriptors?.segwitCompatible || undefined,
+  };
+}
+
+function hasDescriptor(descriptors: ExtensionBindDescriptors | undefined): boolean {
+  return !!(
+    descriptors?.legacy ||
+    descriptors?.segwitNative ||
+    descriptors?.segwitCompatible
+  );
+}
+
+/**
+ * Build the current-network descriptor set and, when derivation succeeds,
+ * the other network. A failure on the other network still returns the set
+ * the phone is using.
+ */
+export async function descriptorsForBothNetworks(
+  network: string | undefined,
+  generate: (chain: string) => Promise<ExtensionBindDescriptors>,
+): Promise<{active: ExtensionBindDescriptors; other?: ExtensionBindDescriptors}> {
+  const activeNetwork = network || 'mainnet';
+  const active = copyDescriptors(await generate(activeNetwork));
+  let other: ExtensionBindDescriptors | undefined;
+  try {
+    const generated = copyDescriptors(
+      await generate(otherExtensionBindNetwork(activeNetwork)),
+    );
+    if (hasDescriptor(generated)) other = generated;
+  } catch {
+    other = undefined;
+  }
+  return {active, other};
+}
+
+/**
+ * Wrap the Spec v2 bind ciphertext with watch-only output descriptors.
+ * Chrome scans this single response QR: bind proof plus both networks'
+ * account xpubs, no master chaincode. `d` stays the phone's current network.
+ */
+export function encodeExtensionBindQrPayload(
+  responseBase64: string,
+  descriptors: ExtensionBindDescriptors,
+  otherNetwork?: ExtensionBindDescriptors,
+): string {
+  const d = copyDescriptors(descriptors);
+  if (!hasDescriptor(d)) {
+    throw new Error('Extension bind QR requires at least one output descriptor');
+  }
+  const dn = copyDescriptors(otherNetwork);
+  const payload: ExtensionBindQrPayload = {
+    t: 'boldbind',
+    v: 2,
+    r: responseBase64,
+    d,
+    ...(hasDescriptor(dn) ? {dn} : {}),
+  };
+  return JSON.stringify(payload);
+}
+
+export function parseExtensionBindQrPayload(
+  raw: string,
+): ExtensionBindQrPayload | null {
+  const s = raw.trim();
+  if (!s.startsWith('{')) return null;
+  try {
+    const parsed = JSON.parse(s) as Partial<ExtensionBindQrPayload>;
+    if (parsed?.t !== 'boldbind' || parsed?.v !== 2 || typeof parsed.r !== 'string') {
+      return null;
+    }
+    const dn = copyDescriptors(
+      parsed.dn && typeof parsed.dn === 'object' ? parsed.dn : undefined,
+    );
+    return {
+      t: 'boldbind',
+      v: 2,
+      r: parsed.r,
+      d: copyDescriptors(
+        parsed.d && typeof parsed.d === 'object' ? parsed.d : {},
+      ),
+      ...(hasDescriptor(dn) ? {dn} : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Extension-side: decipher response QR, extract pub_key, validate checksum.
  * Spec v2: payload = pub_key only (33 bytes). chainCode is always '' —

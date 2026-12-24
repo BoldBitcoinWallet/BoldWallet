@@ -145,6 +145,8 @@ export interface Styles {
   actions: ViewStyle;
   sendButton: ViewStyle;
   sendButtonText: TextStyle;
+  sendButtonIcon: ImageStyle;
+  receiveButtonIcon: ImageStyle;
   sendButtonDisabled: ViewStyle;
   addressTypeModalButton: ViewStyle;
   addressTypeButtonText: TextStyle;
@@ -787,10 +789,8 @@ export const createStyles = (theme: Theme): Styles => ({
   },
   sendButton: {
     flex: 1,
-    backgroundColor:
-      theme.colors.background === '#ffffff'
-        ? theme.colors.accent
-        : theme.colors.bitcoinOrange,
+    // Deepened Bitcoin orange in both themes so the light label stays AA.
+    backgroundColor: '#BC5100',
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -834,7 +834,8 @@ export const createStyles = (theme: Theme): Styles => ({
   },
   receiveButton: {
     flex: 1,
-    backgroundColor: theme.colors.secondary,
+    // Deep teal in both themes so the light label stays AA.
+    backgroundColor: '#006B60',
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -877,6 +878,16 @@ export const createStyles = (theme: Theme): Styles => ({
     fontSize: theme.fontSizes?.lg || 16,
     fontFamily: theme.fontFamilies?.bold,
     color: theme.colors.white,
+  },
+  sendButtonIcon: {
+    width: 18,
+    height: 18,
+    tintColor: theme.colors.white,
+  },
+  receiveButtonIcon: {
+    width: 18,
+    height: 18,
+    tintColor: theme.colors.white,
   },
   actionButtonText: {
     fontSize: theme.fontSizes?.base || 14,

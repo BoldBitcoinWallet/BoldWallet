@@ -45,6 +45,10 @@ interface QRCodeModalProps {
   contentMaxWidth?: number;
   /** Extra style for the QR container (e.g. larger padding for scanner quiet zone). */
   qrContentStyle?: import('react-native').ViewStyle;
+  /** Error correction. Dense bind payloads should use M. */
+  ecl?: 'L' | 'M' | 'Q' | 'H';
+  /** Center logo. Hide for dense payloads so scanners can read every module. */
+  showLogo?: boolean;
 }
 const QRCodeModal: React.FC<QRCodeModalProps> = ({
   visible,
@@ -58,6 +62,8 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({
   qrSize = 200,
   contentMaxWidth: contentMaxWidthProp,
   qrContentStyle,
+  ecl,
+  showLogo,
 }) => {
   const {theme} = useTheme();
   const styles = createStyles(theme);
@@ -215,6 +221,8 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({
                 }}
                 style={[styles.qrCodeContainer, staticStyles.noPadding]}
                 contentStyle={qrContentStyle}
+                ecl={ecl}
+                showLogo={showLogo}
               />
             )}
             {value && showShareButton && (

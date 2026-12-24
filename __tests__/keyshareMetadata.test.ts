@@ -31,6 +31,7 @@ import {
   formatKeyshareCreatedAt,
   formatKeyshareCreatedAtLong,
   detectKeyshareTssBackend,
+  generateAllOutputDescriptors,
 } from '../utils';
 
 const PRE_CUTOFF_MS = 1765000000000;
@@ -132,6 +133,72 @@ describe('resolveUseLegacyDerivationPaths', () => {
         nostr_npub: null,
       } as any),
     ).toBe(true);
+  });
+});
+
+describe('generateAllOutputDescriptors', () => {
+  const pubKey = '02'.padEnd(66, 'a');
+  const chainCode = 'ab'.repeat(32);
+
+  function fakeNative(calls: string[]) {
+    return {
+      getOutputDescriptor: jest.fn(
+        async (_pub: string, _chain: string, _net: string, type: string) => {
+          calls.push(type);
+          return `desc-${type}`;
+        },
+      ),
+      appendOutputDescriptorChecksum: jest.fn(
+        async (body: string) => `${body}#sum`,
+      ),
+    };
+  }
+
+  it('derives standard-path descriptors for DKLS23 even pre-cutoff', async () => {
+    const calls: string[] = [];
+    const result = await generateAllOutputDescriptors(
+      fakeNative(calls) as any,
+      pubKey,
+      chainCode,
+      'mainnet',
+      {created_at: PRE_CUTOFF_MS, tss_backend: 'dkls23'} as any,
+      'segwit-native',
+    );
+    expect(calls).toEqual(['legacy', 'segwit-native', 'segwit-compatible']);
+    expect(result.segwitNative).toBe('desc-segwit-native');
+    expect(result.primary).toBe('desc-segwit-native');
+  });
+
+  it('derives standard-path descriptors for DKLS23 with no created_at', async () => {
+    const calls: string[] = [];
+    const result = await generateAllOutputDescriptors(
+      fakeNative(calls) as any,
+      pubKey,
+      chainCode,
+      'mainnet',
+      {tss_backend: 'dkls23'} as any,
+      'segwit-native',
+    );
+    expect(calls).toEqual(['legacy', 'segwit-native', 'segwit-compatible']);
+    expect(result.legacy).toBe('desc-legacy');
+  });
+
+  it('returns empty descriptors without a valid chaincode', async () => {
+    const calls: string[] = [];
+    const result = await generateAllOutputDescriptors(
+      fakeNative(calls) as any,
+      pubKey,
+      '',
+      'mainnet',
+      {created_at: POST_CUTOFF_MS, tss_backend: 'gg18'} as any,
+    );
+    expect(calls).toEqual([]);
+    expect(result).toEqual({
+      legacy: '',
+      segwitNative: '',
+      segwitCompatible: '',
+      primary: '',
+    });
   });
 });
 

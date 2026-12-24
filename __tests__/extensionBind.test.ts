@@ -26,6 +26,9 @@ import {
   computeExtensionBindResponseQr,
   parseExtensionResponse,
   parsePairingCodeFromScannedData,
+  encodeExtensionBindQrPayload,
+  otherExtensionBindNetwork,
+  parseExtensionBindQrPayload,
 } from '../utils/extensionBind';
 
 describe('extensionBind', () => {
@@ -131,6 +134,87 @@ describe('extensionBind', () => {
       await expect(
         parseExtensionResponse(shortBase64, pairingCode, nodeSha256),
       ).rejects.toThrow(/expected 35 bytes/);
+    });
+  });
+
+  describe('encodeExtensionBindQrPayload', () => {
+    it('wraps the Spec v2 bind response with watch-only descriptors', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      const qr = encodeExtensionBindQrPayload(responseBase64, {
+        segwitNative: 'wpkh([abcd1234/84\'/0\'/0\']xpubTEST/0/*)#checksum',
+      });
+      const parsed = parseExtensionBindQrPayload(qr);
+      expect(parsed?.r).toBe(responseBase64);
+      expect(parsed?.d.segwitNative).toContain('wpkh(');
+    });
+
+    it('rejects a bind QR with no descriptors', () => {
+      expect(() => encodeExtensionBindQrPayload('abc', {})).toThrow(
+        /at least one output descriptor/,
+      );
+      expect(() =>
+        encodeExtensionBindQrPayload('abc', {
+          legacy: '',
+          segwitNative: '',
+          segwitCompatible: '',
+        }),
+      ).toThrow(/at least one output descriptor/);
+    });
+
+    it('unwraps to a Spec v2 response the extension can still validate', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      const qr = encodeExtensionBindQrPayload(responseBase64, {
+        legacy: 'pkh([abcd1234/44\'/0\'/0\']xpubTEST/0/*)#checksum',
+        segwitNative: 'wpkh([abcd1234/84\'/0\'/0\']xpubTEST/0/*)#checksum',
+      });
+      const parsed = parseExtensionBindQrPayload(qr);
+      expect(parsed).not.toBeNull();
+      const result = await parseExtensionResponse(
+        parsed!.r,
+        pairingCode,
+        nodeSha256,
+      );
+      expect(result.valid).toBe(true);
+      expect(result.pubKey).toBe(validPubKey);
+      expect(result.chainCode).toBe('');
+    });
+
+    it('carries the other network beside the phone’s current network', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      const qr = encodeExtensionBindQrPayload(
+        responseBase64,
+        {
+          segwitNative: 'wpkh([abcd1234/84\'/0\'/0\']xpubTEST/0/*)#checksum',
+        },
+        {
+          segwitNative: 'wpkh([abcd1234/84\'/1\'/0\']tpubTEST/0/*)#checksum',
+        },
+      );
+      const parsed = parseExtensionBindQrPayload(qr);
+      expect(parsed?.d.segwitNative).toContain('xpubTEST');
+      expect(parsed?.dn?.segwitNative).toContain('tpubTEST');
+      expect(otherExtensionBindNetwork('mainnet')).toBe('testnet4');
+      expect(otherExtensionBindNetwork('testnet')).toBe('mainnet');
+      expect(otherExtensionBindNetwork('testnet4')).toBe('mainnet');
+    });
+
+    it('returns null for raw base64 and malformed wrapped payloads', async () => {
+      const responseBase64 = await computeExtensionBindResponseQr(
+        pairingCode,
+        validPubKey,
+      );
+      expect(parseExtensionBindQrPayload(responseBase64)).toBeNull();
+      expect(parseExtensionBindQrPayload('{"t":"boldbind","v":2}')).toBeNull();
+      expect(parseExtensionBindQrPayload('not json')).toBeNull();
     });
   });
 });

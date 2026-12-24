@@ -779,7 +779,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
     psbt: false,
     wallet: false,
   });
-  const {theme, themeMode, setThemeMode} = useTheme();
+  const {theme, isLight, themeMode, setThemeMode} = useTheme();
   const menuStyle = useNavMenuStyle();
   const autoLockPolicy = useWalletAutoLock();
   const floatingScrollPadding = useFloatingScrollPadding();
@@ -1483,8 +1483,8 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          marginTop: 6,
-          minHeight: 32,
+          marginTop: 4,
+          minHeight: 44,
           paddingVertical: 7,
           paddingHorizontal: 2,
           backgroundColor: 'transparent',
@@ -1495,14 +1495,14 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           borderRightWidth: 1,
           borderBottomWidth: 1,
           borderColor:
-            theme.colors.background.toLowerCase() === '#ffffff'
+            (isLight ?? (isLight ?? theme.colors.background === '#ffffff'))
               ? theme.colors.blackOverlay10
               : theme.colors.whiteOverlay12,
           borderBottomColor: theme.colors.border,
         },
         settingsTabSelected: {
           marginTop: 0,
-          minHeight: 40,
+          minHeight: 48,
           paddingVertical: 9,
           backgroundColor: theme.colors.background,
           borderColor: theme.colors.border,
@@ -1548,6 +1548,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
+          minHeight: 48,
           padding: 12,
           backgroundColor: theme.colors.cardBackground,
         },
@@ -1602,7 +1603,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           padding: 16,
           borderTopWidth: 1,
           borderTopColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
         },
@@ -1947,7 +1948,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           borderRadius: 8,
           borderWidth: 1,
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.border
               : theme.colors.bitcoinOrange + '73',
         },
@@ -1990,7 +1991,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         apiNetworkModeTextTestnet: {
           color:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.text,
         },
@@ -2008,7 +2009,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           backgroundColor: 'transparent',
           borderWidth: 1,
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.primary
               : theme.colors.bitcoinOrange,
           gap: 6,
@@ -2023,7 +2024,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           fontSize: theme.fontSizes?.sm || 12,
           fontFamily: theme.fontFamilies?.bold,
           color:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.primary
               : theme.colors.bitcoinOrange,
         },
@@ -2079,7 +2080,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           borderLeftWidth: 1,
           borderRightWidth: 1,
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.blackOverlay10 // Light mode: subtle dark border
               : theme.colors.whiteOverlay20, // Dark mode: subtle light border
         },
@@ -2099,7 +2100,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           paddingBottom: 12,
           borderBottomWidth: 1,
           borderBottomColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.blackOverlay10 // Light mode: subtle dark border
               : theme.colors.whiteOverlay20, // Dark mode: subtle light border
         },
@@ -2242,7 +2243,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         deleteButton: {
           backgroundColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
         },
@@ -2252,7 +2253,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         resetButton: {
           backgroundColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
         },
@@ -2327,7 +2328,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           height: 24,
           borderRadius: 12,
           backgroundColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.primary
               : theme.colors.bitcoinOrange,
           justifyContent: 'center',
@@ -2406,7 +2407,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         disableDevModeButton: {
           backgroundColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
           borderRadius: 12,
@@ -2478,7 +2479,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           width: '80%',
           borderWidth: 1,
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.blackOverlay10 // Light mode: subtle dark border
               : theme.colors.whiteOverlay20, // Dark mode: subtle light border
         },
@@ -2557,7 +2558,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         cancelButtonText: {
           color:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.white
               : theme.colors.text,
           fontSize: theme.fontSizes?.lg || 16,
@@ -2566,7 +2567,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         confirmButton: {
           backgroundColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
         },
@@ -2597,7 +2598,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           elevation: 20,
           borderWidth: 1,
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.blackOverlay10 // Light mode: subtle dark border
               : theme.colors.whiteOverlay20, // Dark mode: subtle light border
         },
@@ -2776,7 +2777,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           height: 20,
           marginRight: 12,
           tintColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.white
               : theme.colors.text,
         },
@@ -2832,7 +2833,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         addressTypeOptionSelected: {
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
           borderWidth: 2,
@@ -2858,7 +2859,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         },
         themeOptionSelected: {
           borderColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
           borderWidth: 2,
@@ -2877,7 +2878,7 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
         themeOptionLabelSelected: {
           fontFamily: theme.fontFamilies?.bold,
           color:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
         },
@@ -2885,12 +2886,12 @@ const WalletSettings: React.FC<{navigation: any}> = ({navigation}) => {
           width: 18,
           height: 18,
           tintColor:
-            theme.colors.background === '#ffffff'
+            (isLight ?? theme.colors.background === '#ffffff')
               ? theme.colors.accent
               : theme.colors.bitcoinOrange,
         },
       }),
-    [theme],
+    [theme, isLight],
   );
   // Force re-render on Android when theme changes
   useEffect(() => {

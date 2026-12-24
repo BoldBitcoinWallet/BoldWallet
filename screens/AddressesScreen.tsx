@@ -186,7 +186,7 @@ function needsLazyBalanceSync(address: string, network: string): boolean {
 }
 
 const AddressesScreen: React.FC<{navigation: any}> = ({navigation}) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const floatingScrollPadding = useFloatingScrollPadding();
   const {
     activeApiProvider: apiBase,
@@ -548,7 +548,7 @@ const AddressesScreen: React.FC<{navigation: any}> = ({navigation}) => {
   ]);
 
   const headerLeft = useCallback(() => {
-    const isDarkMode = theme.colors.background !== '#ffffff';
+    const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
     const containerBg = isDarkMode
       ? theme.colors.border
       : theme.colors.cardBackground;
@@ -652,7 +652,7 @@ const AddressesScreen: React.FC<{navigation: any}> = ({navigation}) => {
         </View>
       </View>
     );
-  }, [apiBase, onHeaderRefresh, refreshing, theme, toggleViewMode, viewMode]);
+  }, [apiBase, isLight, onHeaderRefresh, refreshing, theme, toggleViewMode, viewMode]);
   const headerTitle = useCallback(
     () => (
       <HeaderProvider apiBase={apiBase} network={network} connectionStatus />
@@ -890,7 +890,7 @@ const AddressesScreen: React.FC<{navigation: any}> = ({navigation}) => {
   const empty = !rows.length;
 
   /** Dark theme primary is a gray; use secondary (teal) for spinner/label contrast on cards. */
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const loadMoreAccent = isDarkMode
     ? theme.colors.secondary
     : theme.colors.primary;

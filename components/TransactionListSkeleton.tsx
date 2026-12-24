@@ -12,8 +12,8 @@ const ShimmerEffect: React.FC<ShimmerEffectProps & {dynamicStyles?: any}> = ({
   translateX,
   dynamicStyles,
 }) => {
-  const {theme} = useTheme();
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const {theme, isLight} = useTheme();
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const shimmerColor = isDarkMode
     ? theme.colors.disabled + '60'
     : '#e9ecef';
@@ -107,7 +107,7 @@ interface TransactionListSkeletonProps {
 const TransactionListSkeleton: React.FC<TransactionListSkeletonProps> = ({
   noContainerPadding = false,
 }) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const insets = useSafeAreaInsets();
   const animatedValue = useMemo(() => new Animated.Value(0), []);
   React.useEffect(() => {
@@ -137,7 +137,7 @@ const TransactionListSkeleton: React.FC<TransactionListSkeletonProps> = ({
     outputRange: [-width * 1.2, width * 1.2],
   });
   // Match the exact styling from TransactionList
-  const isDarkMode = theme.colors.background === '#ffffff' ? false : true;
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const itemBg = isDarkMode ? theme.colors.cardBackground : '#ffffff';
   const borderColor = isDarkMode
     ? theme.colors.border + '40'

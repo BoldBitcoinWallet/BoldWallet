@@ -346,12 +346,12 @@ const FloatingTabBar: React.FC<BottomTabBarProps> = ({
   navigation,
   insets,
 }) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const menuStyle = useNavMenuStyle();
   const floating = menuStyle === 'floating';
   const {width: windowWidth} = useWindowDimensions();
   const onHeightChange = useContext(BottomTabBarHeightCallbackContext);
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const pillBorderWidth = floatingPillBorderWidth(isDarkMode);
   const bottomPad = Math.max(insets.bottom, 0) + PILL_BOTTOM_GAP;
   const scrollRef = useRef<React.ComponentRef<typeof GestureScrollView>>(null);

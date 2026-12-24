@@ -475,11 +475,14 @@ const MainTabs = () => {
     ),
     [isDarkMode],
   );
+  // Remount on style change so the bar's mount-initialized animated
+  // geometry (width, height, label slot, opacity) starts from the new
+  // mode instead of transitioning from stale floating values.
   const renderFloatingTabBar = useCallback(
     (props: React.ComponentProps<typeof FloatingTabBar>) => (
-      <FloatingTabBar {...props} />
+      <FloatingTabBar key={menuStyle} {...props} />
     ),
-    [],
+    [menuStyle],
   );
   const {
     activeNetwork,

@@ -19,6 +19,7 @@ import {lightTheme, darkTheme} from './themes';
 // Default context value - ensures theme always exists
 const defaultContextValue: ThemeContextValue = {
   theme: lightTheme,
+  isLight: true,
   themeMode: 'os',
   setThemeMode: async (_mode: ThemeMode) => {
     dbg('setThemeMode called outside ThemeProvider');
@@ -135,6 +136,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({children}) => {
   const contextValue = useMemo<ThemeContextValue>(
     () => ({
       theme: theme ?? lightTheme,
+      isLight: (theme ?? lightTheme) === lightTheme,
       themeMode: themeMode ?? 'os',
       setThemeMode: setThemeMode,
       toggleTheme: toggleTheme,
@@ -170,6 +172,7 @@ export const useTheme = (): ThemeContextValue => {
   // Ensure all required properties exist
   return {
     theme: context.theme ?? lightTheme,
+    isLight: context.isLight ?? (context.theme ?? lightTheme) === lightTheme,
     themeMode: context.themeMode ?? 'os',
     setThemeMode: context.setThemeMode ?? defaultContextValue.setThemeMode,
     toggleTheme: context.toggleTheme ?? defaultContextValue.toggleTheme,

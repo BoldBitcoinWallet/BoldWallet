@@ -18,6 +18,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import AppPressable from '../components/AppPressable';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import DocumentPicker from 'react-native-document-picker';
 import {useTheme} from '../theme';
 import EncryptedStorage from 'react-native-encrypted-storage';
@@ -86,7 +87,8 @@ const ShowcaseScreen = ({navigation}: any) => {
   const [legalModalType, setLegalModalType] = useState<'terms' | 'privacy'>(
     'terms',
   );
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
+  const insets = useSafeAreaInsets();
   const {setActiveNetwork} = useUser();
   const fadeAnim = useRef(new Animated.Value(0.6)).current;
   // Full reset on mount: wipe wallet DB tables, in-memory caches, and
@@ -460,7 +462,7 @@ const ShowcaseScreen = ({navigation}: any) => {
       fontSize: theme.fontSizes?.['2xl'] || 20,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.text,
       textAlign: 'center',
@@ -538,7 +540,7 @@ const ShowcaseScreen = ({navigation}: any) => {
     walletLoadedActionPrimaryLabel: {color: '#FFFFFF', fontWeight: '700'},
     ctaButtonPrimary: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderRadius: 12,
@@ -622,7 +624,7 @@ const ShowcaseScreen = ({navigation}: any) => {
       fontSize: theme.fontSizes?.base || 14,
       fontFamily: theme.fontFamilies?.bold,
       color:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.accent
           : theme.colors.bitcoinOrange,
       textDecorationLine: 'underline',
@@ -639,7 +641,7 @@ const ShowcaseScreen = ({navigation}: any) => {
       height: 28,
       borderWidth: 2,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.text
           : theme.colors.border,
       borderRadius: 8,
@@ -648,11 +650,11 @@ const ShowcaseScreen = ({navigation}: any) => {
     },
     checkboxChecked: {
       backgroundColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
       borderColor:
-        theme.colors.background === '#ffffff'
+        (isLight ?? theme.colors.background === '#ffffff')
           ? theme.colors.primary
           : theme.colors.bitcoinOrange,
     },
@@ -707,7 +709,11 @@ const ShowcaseScreen = ({navigation}: any) => {
           </Text>
         </View>
       </ScrollView>
-      <View style={styles.bottomActions}>
+      <View
+        style={[
+          styles.bottomActions,
+          {marginBottom: Math.max(insets.bottom, 24)},
+        ]}>
         <View style={styles.termsContainer}>
           <View style={styles.termsRow}>
             <Pressable

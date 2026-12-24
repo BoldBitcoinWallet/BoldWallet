@@ -139,6 +139,7 @@ export interface FontStyleOptions {
 }
 export interface ThemeContextValue {
   theme: Theme;
+  isLight: boolean;
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   toggleTheme: (isCrypto?: boolean) => Promise<void>;

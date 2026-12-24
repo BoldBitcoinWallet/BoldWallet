@@ -16,6 +16,8 @@ import {
   Animated,
   Easing,
   Image,
+  PixelRatio,
+  Dimensions,
 } from 'react-native';
 import AppPressable from './AppPressable';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -31,7 +33,7 @@ import {
   formatBitcoinDisplay,
 } from '../utils';
 import {useUser} from '../context/UserContext';
-import {themes, useTheme as useAppTheme, lightTheme} from '../theme';
+import {useTheme as useAppTheme, lightTheme} from '../theme';
 import AppText from './AppText';
 import {COMMON_FONT_CONFIGS} from '../theme/fonts';
 import TransactionListSkeleton from './TransactionListSkeleton';
@@ -286,6 +288,14 @@ const TransactionList = React.forwardRef<
   ) => {
     const isMultiAddress = Array.isArray(addresses) && addresses.length > 0;
     const effectiveAddress = isMultiAddress ? addresses![0] : address;
+    const [fontScale, setFontScale] = useState(() => PixelRatio.getFontScale());
+    useEffect(() => {
+      const updateScale = () => setFontScale(PixelRatio.getFontScale());
+      updateScale();
+      const sub = Dimensions.addEventListener('change', updateScale);
+      return () => sub.remove();
+    }, []);
+    const stackTransactionTopRow = fontScale >= 1.15;
     const [transactions, setTransactions] =
       useState<any[]>(initialTransactions);
     const [loading, setLoading] = useState(false);
@@ -301,6 +311,8 @@ const TransactionList = React.forwardRef<
     const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
     const [isDetailsModalVisible, setIsDetailsModalVisible] = useState(false);
     const {theme: appTheme} = useAppTheme();
+    const sentAmountColor = appTheme.colors.sent;
+    const receivedAmountColor = appTheme.colors.received;
     const {showSats, balanceFormattingEnabled} = useUser();
     const insets = useSafeAreaInsets();
     const floatingScrollPadding = useFloatingScrollPadding();
@@ -1239,6 +1251,20 @@ const TransactionList = React.forwardRef<
         justifyContent: 'space-between',
         alignItems: 'center',
         marginVertical: 2,
+        gap: 8,
+      },
+      transactionTopRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginVertical: 2,
+        gap: 8,
+        flexWrap: 'wrap',
+      },
+      transactionTopRowStacked: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 4,
       },
       endOfListWrap: {
         alignItems: 'center',
@@ -1263,6 +1289,11 @@ const TransactionList = React.forwardRef<
         fontFamily: appTheme.fontFamilies?.bold,
         color: appTheme.colors.text,
         opacity: 0.9,
+        flexShrink: 0,
+      },
+      statusTextWrap: {
+        flexGrow: 0,
+        flexShrink: 0,
       },
       amount: {
         fontFamily: COMMON_FONT_CONFIGS.bitcoinAmountMono.fontFamily,
@@ -1272,12 +1303,20 @@ const TransactionList = React.forwardRef<
         letterSpacing: COMMON_FONT_CONFIGS.bitcoinAmountMono.letterSpacing,
         color: appTheme.colors.text,
         opacity: 0.95,
+        flexShrink: 0,
+        maxWidth: '100%',
+        marginLeft: 'auto',
+        textAlign: 'right',
+      },
+      amountStacked: {
+        marginLeft: 0,
+        alignSelf: 'flex-end',
       },
       fiatAmount: {
         fontSize: appTheme.fontSizes?.base || 13, // Increased from 12px for better accessibility
         fontFamily: appTheme.fontFamilies?.monospace,
         color: appTheme.colors.text,
-        opacity: 0.6,
+        opacity: 0.88,
       },
       address: {
         fontSize: appTheme.fontSizes?.base || 13,
@@ -1354,6 +1393,14 @@ const TransactionList = React.forwardRef<
       statusContainer: {
         flexDirection: 'row',
         alignItems: 'center',
+        flexGrow: 0,
+        flexShrink: 0,
+        paddingRight: 8,
+      },
+      statusContainerStacked: {
+        flexShrink: 1,
+        width: '100%',
+        paddingRight: 0,
       },
       statusIcon: {
         width: 20,
@@ -1573,6 +1620,16 @@ const TransactionList = React.forwardRef<
               pressed && styles.transactionItemPressed,
             ]}
             onPress={openDetails}
+            accessibilityRole="button"
+            accessibilityLabel={`${finalStatus}, ${
+              isBlurred ? 'amount hidden' : info
+            }${
+              isBlurred
+                ? ''
+                : fiatAmount != null
+                ? `, ${getCurrencySymbol(selectedCurrency)}${fiatAmount}`
+                : ''
+            }, ${timestamp}`}
             android_ripple={{
               color:
                 appTheme.colors.background === '#ffffff'
@@ -1581,8 +1638,16 @@ const TransactionList = React.forwardRef<
               borderless: false,
             }}>
             {/* 1. TOP ROW: Status and Amount */}
-            <View style={styles.transactionRow}>
-              <View style={styles.statusContainer}>
+            <View
+              style={[
+                styles.transactionTopRow,
+                stackTransactionTopRow ? styles.transactionTopRowStacked : null,
+              ]}>
+              <View
+                style={[
+                  styles.statusContainer,
+                  stackTransactionTopRow ? styles.statusContainerStacked : null,
+                ]}>
                 {brantaVerified ? (
                   <View style={styles.merchantIconWrap}>
                     {merchantLogo ? (
@@ -1619,19 +1684,28 @@ const TransactionList = React.forwardRef<
                     }
                   />
                 )}
-                <AppText style={styles.status}>{finalStatus}</AppText>
+                <View style={styles.statusTextWrap}>
+                  <AppText
+                    style={styles.status}
+                    numberOfLines={finalStatus.includes(' ') ? 2 : 1}
+                    ellipsizeMode="clip"
+                    textBreakStrategy="simple"
+                    lineBreakStrategyIOS="standard"
+                    android_hyphenationFrequency="none">
+                    {finalStatus}
+                  </AppText>
+                </View>
               </View>
               <AppText
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
                 style={[
                   styles.amount,
-                  isSending
-                    ? {
-                        color:
-                          appTheme.colors.background === '#ffffff'
-                            ? themes.cryptoVibrant.colors.accent
-                            : appTheme.colors.bitcoinOrange,
-                      }
-                    : {color: themes.cryptoVibrant.colors.secondary},
+                  stackTransactionTopRow ? styles.amountStacked : null,
+                  {
+                    color: isSending ? sentAmountColor : receivedAmountColor,
+                  },
                 ]}>
                 {isBlurred ? '***' : info}
               </AppText>
@@ -1713,13 +1787,19 @@ const TransactionList = React.forwardRef<
         _btcRate,
         network,
         appTheme.colors.background,
-        appTheme.colors.bitcoinOrange,
+        sentAmountColor,
+        receivedAmountColor,
         appTheme.fontFamilies?.medium,
         styles.transactionRow,
+        styles.transactionTopRow,
+        styles.transactionTopRowStacked,
         styles.statusContainer,
+        styles.statusContainerStacked,
         styles.statusIcon,
         styles.status,
+        styles.statusTextWrap,
         styles.amount,
+        styles.amountStacked,
         styles.addressRow,
         styles.addressContainer,
         styles.address,
@@ -1738,6 +1818,7 @@ const TransactionList = React.forwardRef<
         styles.transactionItem,
         styles.transactionItemPressed,
         isBlurred,
+        stackTransactionTopRow,
         getCurrencySymbol,
         selectedCurrency,
         historicalRatesMap,
@@ -1758,10 +1839,12 @@ const TransactionList = React.forwardRef<
     const safeAreaStyle = useMemo(
       () => ({
         paddingTop: Platform.OS === 'android' ? 0 : insets.top,
-        paddingLeft: insets.left,
-        paddingRight: insets.right,
+        // Horizontal gutter is owned by Styles.transactionListContainer
+        // in the host screen so rows align with the balance card.
+        paddingLeft: 0,
+        paddingRight: 0,
       }),
-      [insets.top, insets.left, insets.right],
+      [insets.top],
     );
     return (
       <View style={[styles.container, safeAreaStyle]}>

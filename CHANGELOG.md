@@ -1,5 +1,33 @@
 # Changelog
 
+## [4.1.5] - 2026-12-22
+
+> **Wallet release (delta from v4.1.4):** one extension bind carries Mainnet and Testnet4. Scanning the Chrome “Review on your phone” QR opens co-sign, including a large animated code. Home, Receive, and Send sit on the shared slate-and-teal theme, sent amounts stay Bitcoin orange, and the Device tab shows the wallet dashboard without an extra tap. Switching the tab bar to Docked applies immediately.
+
+### Added
+- **Both networks in one bind** — Bind Extension builds one response QR with the phone’s current network in `d` and the other network in `dn`. Mainnet carries `xpub` descriptors and Testnet4 carries `tpub` descriptors. An older extension still reads only `d`. If the other network cannot be derived, the current network still binds.
+- **Review on your phone** — Home Scan and the Send scanner read the Chrome handoff. A short payment is one QR. A large UTXO set arrives as animated `ur:bytes` frames and reassembles before co-sign opens. The recipient, amount, and fee are the ones in the QR.
+
+### Changed
+- **Home** — the balance stays one line and shrinks to fit. Transaction status stays on one line until text is enlarged, then it stacks. Eye, unit, Max, fee chips, and Send/Cancel meet a 48 dp touch target on Android. Cached balances ease in over 1.6 seconds, and that motion stops when Reduce Motion is on.
+- **Receive** — the address is selectable text that wraps. One explorer action remains. If that open fails, the notice says to copy the address. The close control is 48 by 48.
+- **Send** — the amount field stays 48 dp tall. The Send/Cancel footer clears the bottom safe area, and the form can still scroll to the fields while the keyboard is open.
+- **Theme** — light and dark use the extension slate and teal. Sent amounts are deepened Bitcoin orange on light (`#B45309`) and Bitcoin orange on dark (`#F7931A`). Received amounts stay green. Send, Receive, modal, and Share fills are deepened just enough that white labels stay readable.
+- **Device** — Wallet information and Capabilities stay on screen as a dashboard: identity, signing setup, and connections. DKLs23 reuses descriptors already on the device and names a missing watch-only descriptor before bind starts.
+- **Tab bar** — choosing Docked remounts the bar, so the new menu style applies without restarting the app.
+
+### Fixed
+- **Extension send scan** — a Chrome handoff no longer dies as an unrecognized frame. Pipe payloads are decoded before a plain-address guess, and the address is checked on the network named in the QR.
+- **DKLs23 bind** — descriptor routing follows the active backend. A missing descriptor is named at both bind entry points instead of failing later in the handoff.
+
+### Technical Details
+- **Bind QR**: `utils/extensionBind.ts` (`descriptorsForBothNetworks`, payload `{ t:'boldbind', v:2, r, d, dn }`). `screens/WalletHome.tsx` and `components/KeyshareInfoContent.tsx` encode both sets. Spec v2 `r` stays the pubkey-only XOR ciphertext. No master chaincode is added.
+- **Send handoff**: `utils/sendQrScan.ts`, `screens/WalletHome.tsx`, `screens/SendBitcoinModal.tsx`. Continuous scan reassembles `ur:bytes`. A v5 pipe (`address|amount|fee|…`, 3–9 fields) calls `onExtensionSendHandoff` and opens the co-sign transport.
+- **Home, Receive, Send**: `screens/WalletHome.tsx`, `screens/ReceiveModal.tsx`, `screens/SendBitcoinModal.tsx`, `components/TransactionList.tsx`, `components/WalletSkeleton.tsx`, `components/Styles.tsx`. Pilot coverage is in `__tests__/receiveModalPilot.test.tsx`, `__tests__/sendBitcoinModalPilot.test.tsx`, and `__tests__/transactionListPilot.test.tsx`.
+- **Theme**: `theme/themes.ts`, `theme/types.ts` (`isLight`), `theme/context.tsx`. Contrast is pinned by `__tests__/themeContrast.test.ts`.
+- **Device dashboard and docked tabs**: `components/KeyshareInfoContent.tsx`, `components/FloatingTabBar.tsx`, `App.tsx`.
+- **Version**: `package.json` **4.1.5**; Android **`versionCode` 78** / **`versionName` 4.1.5**; iOS build **78** / **`MARKETING_VERSION` 4.1.5**.
+
 ## [4.1.4] - 2026-11-20
 
 > **Wallet release (delta from v4.1.3):** GrapheneOS with memory tagging on no longer dies at launch. Play no longer treats a portrait screen as required. The lock button and the floating menu share one matte glass rim, and the tab order you arrange is kept. Settings are grouped as App, Wallet, Tabs, and More. The sideload APK is arm64-only, and 32-bit Android phones are no longer supported. A finished airgap QR imports, and that restore opens the wallet home.

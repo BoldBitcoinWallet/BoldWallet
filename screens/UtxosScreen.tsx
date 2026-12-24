@@ -135,7 +135,7 @@ function addressMatchesNetwork(addr: string, isTestnetApi: boolean): boolean {
 }
 
 const UtxosScreen: React.FC<{navigation: any}> = ({navigation}) => {
-  const {theme} = useTheme();
+  const {theme, isLight} = useTheme();
   const floatingScrollPadding = useFloatingScrollPadding();
   const {
     activeApiProvider: apiBase,
@@ -468,7 +468,7 @@ const UtxosScreen: React.FC<{navigation: any}> = ({navigation}) => {
     fetchUtxos(true);
   }, [fetchUtxos]);
 
-  const isDarkMode = theme.colors.background !== '#ffffff';
+  const isDarkMode = !(isLight ?? theme.colors.background === '#ffffff');
   const cardBg = isDarkMode ? theme.colors.cardBackground : '#ffffff';
   const cardBorder = isDarkMode
     ? theme.colors.border + '40'
